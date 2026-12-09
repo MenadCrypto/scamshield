@@ -85,3 +85,6 @@ create policy "read_app_settings" on app_settings for select using (true);
 drop policy if exists "admin_app_settings" on app_settings;
 create policy "admin_app_settings" on app_settings for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
+
+-- إن كان حسابك منشأً مسبقاً، هذا يضبطك مديراً فوراً
+update public.profiles set is_admin = true where email = 'menadlarbi10@gmail.com';
