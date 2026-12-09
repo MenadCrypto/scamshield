@@ -36,6 +36,8 @@ input[type=text]{min-height:0}
 .reason b{flex-shrink:0;font-size:.72rem;color:#FFC55C;background:rgba(255,176,32,.12);border-radius:8px;padding:2px 7px}
 .note{font-size:.72rem;color:var(--dim);line-height:1.9;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 .empty{text-align:center;color:var(--dim);font-size:.8rem;padding:10px 0}
+.mini{border:1.5px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);border-radius:10px;padding:8px 12px;font-family:Cairo;font-weight:700;font-size:.78rem;cursor:pointer}
+.aiout{border:1px solid rgba(46,107,255,.35);background:rgba(46,107,255,.08);border-radius:14px;padding:12px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -72,6 +74,7 @@ input[type=text]{min-height:0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var SB=supabase.createClient(window.SS.supabaseUrl,window.SS.supabaseKey);
+var lastScan=null;
 var E=window.SS_ENGINE,U=null,INTEL=null;
 var VCOL={"خطر":"r","مشتبه فيه":"w","آمن":"o","منخفض الخطورة":"g","غير مؤكد":"g"};
 var VBAR={"خطر":"linear-gradient(90deg,#FF4757,#FF6B81)","مشتبه فيه":"linear-gradient(90deg,#FFB020,#FFC55C)","آمن":"linear-gradient(90deg,var(--teal),#6FE8DB)","منخفض الخطورة":"linear-gradient(90deg,var(--teal),#6FE8DB)","غير مؤكد":"linear-gradient(90deg,#7A8BB0,#AEBEDD)"};
@@ -120,11 +123,50 @@ function run(kind){
  out+='<p style="font-size:.72rem;color:var(--dim)">درجة الخطورة '+r.score+'/100'+(r.confidence!==undefined?' · '+r.confidence+' مؤشرات مكتشفة':'')+'</p>';
  out+='<div style="margin-top:6px">'+(r.reasons.length?r.reasons.map(function(x){return '<div class="reason">'+(x.w>0?'<b>+'+x.w+'</b>':'<b>—</b>')+'<span>'+x.t+'</span></div>';}).join(''):'<p class="empty">لا مؤشرات معروفة في هذا '+(kind==='link'?'الرابط':'النص')+'.</p>')+'</div>';
  if(links.length)out+='<p style="font-size:.75rem;color:var(--dim);margin-top:8px">الروابط المكتشفة: '+links.map(function(l){return '<span class="chip '+(VCOL[l.verdict]||'g')+'" style="margin:2px">'+l.host+' · '+l.verdict+'</span>';}).join(' ')+'</p>';
+ out+='<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="mini" onclick="askAI()">🤖 تحليل إضافي بالذكاء الاصطناعي</button><button class="mini" onclick="sendReport()">🚩 الإبلاغ عن هذا</button></div><div id="ai_out"></div>';
  out+='<p class="note">⚖️ هذا تحليل استرشادي آلي مبني على قواعد الحيل الشائعة في الجزائر (بريد الجزائر، CCP، BaridiMob، الجوائز، OTP). لا يضمن كشف كل الاحتيال ولا يغني عن حذرك. لا نحفظ نص رسالتك: نسجّل فقط الدرجة والأسباب. في حالة الشك، لا تفتح الرابط ولا ترسل أي رمز، وتحقق من الجهة عبر قنواتها الرسمية.</p>';
+ lastScan={kind:kind,input:input,res:r};
  var el=document.getElementById('res');el.innerHTML=out;el.style.display='block';
  var row={user_id:U.id,kind:kind==='link'?'link':'message',risk_score:r.score,verdict:r.verdict,result:{reasons:r.reasons}};
  if(kind==='link')row.result.host=r.host;else row.result.links=links.map(function(l){return{host:l.host,verdict:l.verdict};});
  SB.from('scan_log').insert(row).then(function(){},function(){});
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function askAI(){
+ var box=document.getElementById('ai_out');
+ box.innerHTML='<p class="empty">جارٍ التحليل بالذكاء الاصطناعي…</p>';
+ SB.from('settings').select('value').eq('key','aiKey').maybeSingle().then(function(q){
+  var key=q.data&&q.data.value;
+  if(!key){box.innerHTML='<p class="empty">🤖 هذه الميزة غير مفعلة بعد: يحتاج مفتاح ذكاء اصطناعي يضيفه المدير من لوحة الإدارة.</p>';return;}
+  var kind=lastScan.kind,txt=lastScan.input;
+  var p='أنت خبير في مكافحة الاحتيال الإلكتروني في الجزائر (بريد الجزائر، CCP، BaridiMob، البطاقة الذهبية CIB، الرسائل النصية والواتساب). حلّل ما يلي ('+(kind==='link'?'رابط':'رسالة')+'). ';
+  p+='كن صادقاً: إن لم تجد مؤشرات كافية قل إنه غير مؤكد ولا تختلق أدلة. بريد الجزائر والبنوك لا يطلبون رمز OTP أبداً. تقييمك استرشادي مبني على الأنماط المعروفة، لا فحص مباشر للموقع. ';
+  p+='أجب حصراً بـ JSON صالح بدون أي نص إضافي بالبنية: {"verdict":"خطر" أو "مشتبه فيه" أو "سليم" أو "غير مؤكد","score":0-100,"explanation":"شرح بالعربية في 2-3 جمل مع نصيحة عملية"}. المحتوى: ';
+  p+=(kind==='link'?'الرابط: ':'الرسالة: ')+'+txt+';
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}]})}).then(function(r){return r.json();}).then(function(j){
+   var t='';
+   try{t=j.candidates[0].content.parts[0].text;}catch(e){box.innerHTML='<p class="empty">تعذر الاتصال بالذكاء الاصطناعي، أعد المحاولة لاحقاً.</p>';return;}
+   t=t.replace(/```json|```/g,'').trim();
+   var a=null;try{a=JSON.parse(t);}catch(e){var m=t.match(/\{[\s\S]*\}/);if(m){try{a=JSON.parse(m[0]);}catch(e2){}}}
+   if(!a||!a.verdict){box.innerHTML='<p class="empty">تعذر تحليل الرد، أعد المحاولة.</p>';return;}
+   var C={'خطر':'r','مشتبه فيه':'w','سليم':'o','غير مؤكد':'g'};
+   box.innerHTML='<div class="aiout"><span class="chip '+(C[a.verdict]||'g')+'">🤖 رأي الذكاء الاصطناعي: '+esc(a.verdict)+'</span> <span class="chip g">'+esc(String(a.score||''))+'/100</span><p style="font-size:.82rem;line-height:1.9;margin-top:8px">'+esc(a.explanation||'')+'</p><p class="note">تقييم استرشادي من نموذج لغوي مبني على أنماط الاحتيال المعروفة، بدون فحص مباشر للموقع أو الشبكة. لا يعتمد وحده في قرار.</p></div>';
+  },function(){box.innerHTML='<p class="empty">تعذر الاتصال بالذكاء الاصطناعي، أعد المحاولة لاحقاً.</p>';});
+ });
+}
+function sendReport(){
+ if(!lastScan)return;
+ var kind=lastScan.kind,payload=lastScan.input;
+ if(kind==='message'){
+  payload=payload.replace(/(رمز|otp|كود)/ig,function(m,off,str){return m;});
+  if(/رمز|otp|كود/ig.test(lastScan.input))payload=lastScan.input.replace(/\b\d{4,8}\b/g,'****');
+ }
+ SB.from('threat_reports').insert({reporter_id:U.id,kind:kind,payload:payload,note:''}).then(function(){
+  document.getElementById('ai_out').innerHTML='<p class="empty">✓ تم إرسال البلاغ لفريق الحماية للمراجعة. شكراً لمساهمتك في حماية الآخرين.</p>';
+ },function(){
+  document.getElementById('ai_out').innerHTML='<p class="empty">تعذر إرسال البلاغ، أعد المحاولة.</p>';
+ });
 }
 </script>
 </body>

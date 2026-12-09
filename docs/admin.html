@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScamShield AI — لوحة الإدارة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#060B1C;--navy2:#0E1836;--blue:#2E6BFF;--teal:#17C3B2;--txt:#EAF1FF;--dim:#9FB0D6;--line:rgba(255,255,255,.09)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Cairo,sans-serif;background:linear-gradient(160deg,#04060F,#0B1430 60%,#062022);color:var(--txt);min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(6,11,28,.9);backdrop-filter:blur(8px);z-index:5}
+.top b{font-size:1.05rem}
+.top a{color:#9DB9FF;text-decoration:none;font-weight:700;font-size:.8rem}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.2rem;font-weight:900}
+.tabs{display:flex;gap:8px;margin-top:14px}
+.tab{flex:1;border:1.5px solid var(--line);background:transparent;color:var(--dim);border-radius:12px;padding:10px;font-family:Cairo;font-weight:800;font-size:.85rem;cursor:pointer}
+.tab.on{background:linear-gradient(90deg,var(--blue),var(--teal));color:#fff;border-color:transparent}
+.card{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.item .payload{font-size:.78rem;color:#CFE0FF;direction:ltr;text-align:left;word-break:break-all;background:rgba(0,0,0,.25);border-radius:8px;padding:8px;margin-top:6px}
+.muted{color:var(--dim);font-size:.72rem}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+button.act{border:0;border-radius:10px;padding:8px 14px;font-family:Cairo;font-weight:800;font-size:.78rem;cursor:pointer;color:#fff}
+.ok{background:linear-gradient(90deg,var(--teal),#1FB89F)}
+.no{background:rgba(255,71,87,.25);border:1px solid rgba(255,71,87,.4)}
+.del{background:rgba(255,255,255,.08);border:1px solid var(--line)}
+input[type=text],select{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-family:Cairo;font-size:.85rem;padding:10px;margin-top:6px}
+select option{background:#0E1836}
+label{font-size:.75rem;color:var(--dim);display:block;margin-top:8px}
+.chip{font-size:.68rem;font-weight:800;padding:3px 10px;border-radius:999px;display:inline-block}
+.chip.o{background:rgba(23,195,178,.14);color:#6FE8DB;border:1px solid rgba(23,195,178,.35)}
+.chip.w{background:rgba(255,176,32,.14);color:#FFC55C;border:1px solid rgba(255,176,32,.35)}
+.empty{text-align:center;color:var(--dim);font-size:.82rem;padding:12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>🛡️ ScamShield <span style="color:var(--teal)">AI</span> · الإدارة</b>
+  <a href="app.html">لوحة التحكم</a>
+</div>
+<div class="wrap" id="app" style="display:none">
+  <h1>لوحة الإدارة</h1>
+  <div class="tabs">
+    <button class="tab on" id="t_reports" onclick="setTab('reports')">🚩 البلاغات</button>
+    <button class="tab" id="t_intel" onclick="setTab('intel')">🧠 قاعدة التهديدات</button>
+    <button class="tab" id="t_ai" onclick="setTab('ai')">🤖 مفتاح الذكاء الاصطناعي</button>
+  </div>
+
+  <div id="p_reports"><div class="card"><h3 style="font-size:.9rem;font-weight:800">بلاغات بانتظار المراجعة</h3><div id="rep_list"><p class="empty">جارٍ التحميل…</p></div></div></div>
+
+  <div id="p_intel" class="hidden">
+    <div class="card"><h3 style="font-size:.9rem;font-weight:800">إضافة تهديد يدوياً</h3>
+      <label>النوع</label><select id="i_kind"><option value="domain">نطاق (domain)</option><option value="url">رابط كامل (url)</option><option value="apk_sha256">بصمة APK (SHA-256)</option><option value="app_name">اسم تطبيق</option></select>
+      <label>القيمة</label><input type="text" id="i_value" style="direction:ltr;text-align:left" placeholder="example.com">
+      <label>درجة الخطورة (0-100)</label><input type="text" id="i_risk" style="direction:ltr;text-align:left" placeholder="80">
+      <label>المصدر</label><input type="text" id="i_source" placeholder="مثال: تحقق يدوي">
+      <button class="act ok" style="margin-top:10px;width:100%" onclick="addIntel()">إضافة إلى القاعدة</button>
+    </div>
+    <div class="card"><h3 style="font-size:.9rem;font-weight:800">المدرجات</h3><div id="intel_list"><p class="empty">جارٍ التحميل…</p></div></div>
+  </div>
+
+  <div id="p_ai" class="hidden">
+    <div class="card"><h3 style="font-size:.9rem;font-weight:800">مفتاح Gemini (Google AI Studio)</h3>
+      <p class="muted" style="margin-top:6px">من aistudio.google.com/apikey أنشئ مفتاحاً مجانياً وألصقه هنا. يُستعمل في "تحليل إضافي بالذكاء الاصطناعي" داخل أداة الفحص.</p>
+      <input type="text" id="ai_key" style="direction:ltr;text-align:left" placeholder="AIza...">
+      <button class="act ok" style="margin-top:10px;width:100%" onclick="saveKey()">حفظ المفتاح</button>
+      <p id="key_status" class="muted" style="margin-top:8px"></p>
+    </div>
+  </div>
+</div>
+<div class="wrap" id="loading" style="text-align:center;padding-top:80px;color:var(--dim)">جارٍ التحميل…</div>
+<div class="wrap" id="denied" style="display:none;text-align:center;padding-top:80px;color:var(--dim)">هذه الصفحة للمدير فقط.</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SB=supabase.createClient(window.SS.supabaseUrl,window.SS.supabaseKey);
+var U=null;
+var KL={link:'🔗 رابط',message:'✉️ رسالة',apk:'📱 APK',image:'🖼️ صورة',call:'📞 مكالمة'};
+var KL2={domain:'نطاق',url:'رابط',apk_sha256:'بصمة APK',app_name:'تطبيق'};
+SB.auth.getSession().then(function(r){
+ var s=r.data&&r.data.session;
+ if(!s){location='login.html';return;}
+ U=s.user;
+ SB.from('profiles').select('is_admin').eq('id',U.id).single().then(function(p){
+  if(!(p.data&&p.data.is_admin)){document.getElementById('loading').style.display='none';document.getElementById('denied').style.display='block';return;}
+  document.getElementById('loading').style.display='none';
+  document.getElementById('app').style.display='block';
+  loadReports();loadIntel();loadKey();
+ });
+});
+function setTab(t){
+ ['reports','intel','ai'].forEach(function(x){
+  document.getElementById('t_'+x).className='tab'+(x===t?' on':'');
+  document.getElementById('p_'+x).className=(x===t)?'':'hidden';
+ });
+}
+function loadReports(){
+ SB.from('threat_reports').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(50).then(function(q){
+  var rows=q.data||[];
+  document.getElementById('rep_list').innerHTML=rows.length?rows.map(function(x){
+   return '<div class="item"><span class="chip w">'+(KL[x.kind]||x.kind)+'</span> <span class="muted">'+new Date(x.created_at).toLocaleString('ar-DZ')+'</span><div class="payload">'+esc(x.payload||'')+'</div>'+(x.note?'<p class="muted" style="margin-top:4px">ملاحظة: '+esc(x.note)+'</p>':'')+'<div class="row"><button class="act ok" onclick="confirmRep(\''+x.id+'\',\''+x.kind+'\')">✓ تأكيد</button><button class="act no" onclick="rejectRep(\''+x.id+'\')">✗ رفض</button></div></div>';
+  }).join(''):'<p class="empty">لا بلاغات معلقة. كل شيء مراجَع.</p>';
+ },function(){document.getElementById('rep_list').innerHTML='<p class="empty">تعذر تحميل البلاغات.</p>';});
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function confirmRep(id,kind){
+ var rec=null;
+ SB.from('threat_reports').select('payload').eq('id',id).single().then(function(q){
+  rec=q.data;
+  var ops=[];
+  if(rec&&(kind==='link'||kind==='apk')){
+   var val=(rec.payload||'').trim().toLowerCase(),ik,iv;
+   if(kind==='apk'){ik='apk_sha256';iv=val;}
+   else{var m=val.match(/^[a-z0-9.-]+\.[a-z]{2,}$/);if(m){ik='domain';iv=val;}else{var h=(val.match(/^(?:https?:\/\/)?([^\/?#]+)/)||[])[1];ik='url';iv=h?val:val;}}
+   if(iv)ops.push(SB.from('threat_intel').upsert({kind:ik,value:iv,risk:80,source:'بلاغ مستخدم مؤكد',verified:true},{onConflict:'kind,value'}));
+  }
+  ops.push(SB.from('threat_reports').update({status:'confirmed',reviewed_by:U.id}).eq('id',id));
+  Promise.all(ops).then(function(){loadReports();},function(){alert('تعذر تأكيد البلاغ');});
+ });
+}
+function rejectRep(id){SB.from('threat_reports').update({status:'rejected',reviewed_by:U.id}).eq('id',id).then(function(){loadReports();});}
+function loadIntel(){
+ SB.from('threat_intel').select('*').order('first_seen',{ascending:false}).limit(100).then(function(q){
+  var rows=q.data||[];
+  document.getElementById('intel_list').innerHTML=rows.length?rows.map(function(x){
+   return '<div class="item"><span class="chip o">'+(KL2[x.kind]||x.kind)+'</span> <span class="chip w">خطورة '+x.risk+'</span>'+(x.verified?' <span class="chip o">موثق</span>':'')+'<div class="payload">'+esc(x.value)+'</div>'+(x.source?'<p class="muted">المصدر: '+esc(x.source)+'</p>':'')+'<div class="row"><button class="act del" onclick="delIntel(\''+x.id+'\')">حذف</button></div></div>';
+  }).join(''):'<p class="empty">القاعدة فارغة: البلاغات المؤكدة ستظهر هنا.</p>';
+ });
+}
+function addIntel(){
+ var kind=document.getElementById('i_kind').value,value=document.getElementById('i_value').value.trim().toLowerCase(),risk=parseInt(document.getElementById('i_risk').value,10)||80,source=document.getElementById('i_source').value.trim()||'إضافة يدوية';
+ if(!value)return;
+ SB.from('threat_intel').upsert({kind:kind,value:value,risk:risk,source:source,verified:true},{onConflict:'kind,value'}).then(function(){document.getElementById('i_value').value='';document.getElementById('i_risk').value='';document.getElementById('i_source').value='';loadIntel();},function(){alert('تعذرت الإضافة');});
+}
+function delIntel(id){SB.from('threat_intel').delete().eq('id',id).then(function(){loadIntel();});}
+function loadKey(){
+ SB.from('settings').select('value').eq('key','aiKey').maybeSingle().then(function(q){
+  if(q.data&&q.data.value){document.getElementById('ai_key').value=q.data.value;document.getElementById('key_status').textContent='مفتاح محفوظ ✓';}
+  else document.getElementById('key_status').textContent='لا مفتاح بعد.';
+ });
+}
+function saveKey(){
+ var v=document.getElementById('ai_key').value.trim();
+ if(!v){document.getElementById('key_status').textContent='أدخل المفتاح أولاً.';return;}
+ SB.from('settings').upsert({key:'aiKey',value:v}).then(function(){document.getElementById('key_status').textContent='تم الحفظ ✓ الميزة فعّالة الآن في أداة الفحص.';},function(){document.getElementById('key_status').textContent='تعذر الحفظ.';});
+}
+</script>
+</body>
+</html>
