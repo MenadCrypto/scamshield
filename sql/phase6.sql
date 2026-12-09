@@ -51,3 +51,37 @@ begin
 end $$;
 
 grant execute on function public.redeem_code(text) to authenticated;
+
+-- ============ إضافات التحكم (لوحة الإدارة) ============
+
+-- إصلاح: تعيين المدير تلقائياً حتى لو سجّل حسابه بعد تشغيل هذا الملف
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, email) values (new.id, new.email) on conflict (id) do nothing;
+  if new.email = 'menadlarbi10@gmail.com' then
+    update public.profiles set is_admin = true where id = new.id;
+  end if;
+  insert into public.subscriptions (user_id, plan, status) values (new.id, 'free', 'active');
+  return new;
+end $$;
+
+-- المدير يقرأ ويعدّل الاشتراكات (ترقية/تنزيل المستخدمين من اللوحة)
+drop policy if exists "admin_subs" on subscriptions;
+create policy "admin_subs" on subscriptions for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- المدير يرى سجل الفحوصات والأجهزة (إحصائيات لوحة التحكم)
+drop policy if exists "admin_scanlog" on scan_log;
+create policy "admin_scanlog" on scan_log for select to authenticated using (public.is_admin());
+drop policy if exists "admin_devices" on devices;
+create policy "admin_devices" on devices for select to authenticated using (public.is_admin());
+
+-- إعدادات عامة للزوار (الأسعار فقط — لا أسرار هنا أبداً)
+create table if not exists app_settings (key text primary key, value text);
+alter table app_settings enable row level security;
+drop policy if exists "read_app_settings" on app_settings;
+create policy "read_app_settings" on app_settings for select using (true);
+drop policy if exists "admin_app_settings" on app_settings;
+create policy "admin_app_settings" on app_settings for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
