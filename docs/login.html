@@ -14,15 +14,29 @@ body{font-family:Cairo,sans-serif;background:linear-gradient(160deg,#04060F,#0B1
 .logo .sh{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--blue),var(--teal));display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:8px}
 .tag{text-align:center;color:#5FE3D6;font-weight:700;direction:ltr;font-size:.85rem}
 .tabs{display:flex;background:rgba(255,255,255,.05);border-radius:14px;padding:4px;gap:4px;margin:20px 0 14px}
-.tabs span{flex:1;text-align:center;padding:10px;border-radius:11px;font-weight:800;font-size:.9rem;color:var(--dim);cursor:pointer}
+.tabs span{flex:1;text-align:center;padding:10px;border-radius:11px;font-weight:800;font-size:.88rem;color:var(--dim);cursor:pointer}
 .tabs span.on{background:linear-gradient(90deg,var(--blue),var(--teal));color:#fff}
 label{font-size:.78rem;color:var(--dim)}
 input{width:100%;background:rgba(255,255,255,.06);border:1.5px solid var(--line);border-radius:13px;padding:12px;color:var(--txt);font-family:Cairo;font-size:.92rem;margin:5px 0 12px}
-button{width:100%;border:0;border-radius:14px;padding:13px;font-family:Cairo;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(90deg,var(--blue),var(--teal));cursor:pointer}
+.pwrap{position:relative}
+.pwrap input{padding-left:46px}
+.eye{position:absolute;left:6px;top:6px;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--dim);font-size:1.05rem;cursor:pointer;line-height:36px}
+.eye:hover{color:var(--txt)}
+button.go{width:100%;border:0;border-radius:14px;padding:13px;font-family:Cairo;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(90deg,var(--blue),var(--teal));cursor:pointer}
+button.go[disabled]{opacity:.6;cursor:default}
+.gbtn{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.05);color:var(--txt);font-family:Cairo;font-weight:800;font-size:.88rem;cursor:pointer}
+.gbtn:hover{border-color:rgba(255,255,255,.25)}
+.or{display:flex;align-items:center;gap:10px;color:#5B6B8C;font-size:.7rem;margin:14px 0 4px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
 .msg{min-height:22px;font-size:.8rem;font-weight:700;margin-top:10px;text-align:center}
 .ok{color:#6FE8DB}.err{color:#FF8B95}
 a.back{color:var(--dim);font-size:.8rem;text-decoration:none;display:block;text-align:center;margin-top:14px}
 .note{font-size:.72rem;color:#5B6B8C;text-align:center;margin-top:14px;line-height:1.9}
+.hint{font-size:.68rem;color:#5B6B8C;margin:-8px 0 10px;line-height:1.7}
+.phrow{display:flex;gap:8px;align-items:center}
+.phrow .cc{background:rgba(255,255,255,.06);border:1.5px solid var(--line);border-radius:13px;padding:12px;font-weight:800;direction:ltr;white-space:nowrap}
+.phrow input{margin:0}
+.phrow{margin:5px 0 12px}
 </style>
 </head>
 <body>
@@ -30,11 +44,37 @@ a.back{color:var(--dim);font-size:.8rem;text-decoration:none;display:block;text-
   <div style="text-align:center"><span class="sh">🛡️</span></div>
   <div class="logo">ScamShield <span style="color:var(--teal)">AI</span></div>
   <div class="tag">Your Digital Security Guardian</div>
-  <div class="tabs"><span id="t_li" class="on" onclick="mode('li')">دخول</span><span id="t_su" onclick="mode('su')">حساب جديد</span></div>
-  <div id="su_fields" style="display:none"><label>الاسم الكامل</label><input id="f_name" autocomplete="name"></div>
-  <label>البريد الإلكتروني</label><input id="f_email" type="email" autocomplete="email" style="direction:ltr">
-  <label>كلمة المرور (6 أحرف على الأقل)</label><input id="f_pass" type="password" autocomplete="current-password" style="direction:ltr">
-  <button id="btn" onclick="go()">الدخول</button>
+
+  <div class="tabs">
+    <span id="t_li" class="on" onclick="mode('li')">دخول</span>
+    <span id="t_su" onclick="mode('su')">حساب جديد</span>
+    <span id="t_ph" onclick="mode('ph')">📱 هاتف</span>
+  </div>
+
+  <div id="f_email_block">
+    <div id="su_fields" style="display:none"><label>الاسم الكامل</label><input id="f_name" autocomplete="name"></div>
+    <label>البريد الإلكتروني</label><input id="f_email" type="email" autocomplete="email" style="direction:ltr">
+    <label id="pass_lbl">كلمة المرور (6 أحرف على الأقل)</label>
+    <div class="pwrap">
+      <input id="f_pass" type="password" autocomplete="current-password" style="direction:ltr">
+      <button type="button" class="eye" id="eye" onclick="togglePass()" title="إظهار / إخفاء">👁️</button>
+    </div>
+  </div>
+
+  <div id="f_phone_block" style="display:none">
+    <label>رقم الهاتف الجزائري</label>
+    <div class="phrow"><span class="cc">+213</span><input id="f_phone" type="tel" inputmode="numeric" placeholder="5 55 12 34 56" style="direction:ltr" maxlength="10"></div>
+    <p class="hint">سنرسل رمزاً من 6 أرقام عبر رسالة نصية إلى هذا الرقم.</p>
+    <div id="code_block" style="display:none">
+      <label>رمز التحقق</label><input id="f_code" inputmode="numeric" maxlength="6" placeholder="••••••" style="direction:ltr;letter-spacing:6px;text-align:center;font-size:1.1rem">
+    </div>
+  </div>
+
+  <button class="go" id="btn" onclick="go()">الدخول</button>
+
+  <div class="or" id="or_div">أو</div>
+  <button class="gbtn" id="gbtn" onclick="glogin()"><span style="font-size:1.05rem">G</span> متابعة بحساب Google</button>
+
   <div class="msg" id="msg"></div>
   <a class="back" href="index.html">← الرئيسية</a>
   <p class="note">لا نخزّن كلمات المرور ولا رموز التحقق OTP. بياناتك مشفّرة أثناء النقل والتخزين.</p>
@@ -42,36 +82,82 @@ a.back{color:var(--dim);font-size:.8rem;text-decoration:none;display:block;text-
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-var SB = (window.SS && window.SS.supabaseUrl && window.SS.supabaseKey && typeof supabase !== 'undefined')
-  ? supabase.createClient(window.SS.supabaseUrl, window.SS.supabaseKey) : null;
-var M='li';
+var SB=(window.SS&&window.SS.supabaseUrl&&window.SS.supabaseKey&&typeof supabase!=='undefined')?supabase.createClient(window.SS.supabaseUrl,window.SS.supabaseKey):null;
+var M='li',PH=null;
 function mode(m){M=m;
- document.getElementById('t_li').className = m==='li'?'on':'';
- document.getElementById('t_su').className = m==='su'?'on':'';
- document.getElementById('su_fields').style.display = m==='su'?'block':'none';
- document.getElementById('btn').textContent = m==='su'?'إنشاء الحساب':'الدخول';
+ ['t_li','t_su','t_ph'].forEach(function(x){document.getElementById(x).className=(x==='t_'+m)?'on':'';});
+ document.getElementById('f_email_block').style.display=(m==='ph')?'none':'block';
+ document.getElementById('f_phone_block').style.display=(m==='ph')?'block':'none';
+ document.getElementById('or_div').style.display='none';
+ document.getElementById('gbtn').style.display='none';
+ document.getElementById('btn').textContent=(m==='su')?'إنشاء الحساب':(m==='ph'?'إرسال الرمز':'الدخول');
  document.getElementById('msg').textContent='';
+ if(m!=='ph'){document.getElementById('or_div').style.display='flex';document.getElementById('gbtn').style.display='flex';}
 }
 function say(t,ok){var m=document.getElementById('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');}
+function togglePass(){
+ var f=document.getElementById('f_pass');
+ var show=f.type==='password';
+ f.type=show?'text':'password';
+ document.getElementById('eye').textContent=show?'🙈':'👁️';
+}
+function busy(b){var btn=document.getElementById('btn');btn.disabled=b;btn.textContent=b?'لحظة…':btn.getAttribute('data-l')||btn.textContent;if(!b)btn.removeAttribute('data-l');if(b)btn.setAttribute('data-l',btn.textContent);}
+function normPhone(){
+ var v=document.getElementById('f_phone').value.replace(/\D/g,'');
+ if(v.indexOf('0')===0)v=v.slice(1);
+ return v.length===9?'+213'+v:null;
+}
 function go(){
- if(!SB) return say('لم يتم ربط قاعدة البيانات بعد. أرسل لي رابط المشروع والمفتاح العام لأوصله.');
- var e=document.getElementById('f_email').value.trim(), p=document.getElementById('f_pass').value;
- if(!e||p.length<6) return say('أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.');
+ if(!SB)return say('لم يتم ربط قاعدة البيانات بعد.');
+ if(M==='ph'){
+  if(!PH){
+   var ph=normPhone();
+   if(!ph)return say('أدخل رقم الجزائري الصحيح: 9 أرقام بعد 213 (مثال: 555123456).');
+   say('جارٍ إرسال الرمز…',true);
+   SB.auth.signInWithOtp({phone:ph}).then(function(r){
+    if(r.error)return say('تعذر الإرسال: تأكد من ربط مزود الرسائل في Supabase أولًا. ('+r.error.message+')');
+    PH=ph;document.getElementById('code_block').style.display='block';
+    document.getElementById('btn').textContent='تأكيد الرمز والدخول';
+    document.getElementById('f_code').focus();
+    say('أُرسل الرمز إلى '+ph+' ✓',true);
+   });
+  }else{
+   var c=document.getElementById('f_code').value.replace(/\D/g,'');
+   if(c.length!==6)return say('أدخل الرمز المكوّن من 6 أرقام.');
+   say('جارٍ التحقق…',true);
+   SB.auth.verifyOtp({phone:PH,token:c,type:'sms'}).then(function(r){
+    if(r.error)return say('رمز غير صحيح، أعد المحاولة.');
+    location='app.html';
+   });
+  }
+  return;
+ }
+ var e=document.getElementById('f_email').value.trim(),p=document.getElementById('f_pass').value;
+ if(!e||p.length<6)return say('أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.');
  if(M==='li'){say('جارٍ الدخول…',true);
   SB.auth.signInWithPassword({email:e,password:p}).then(function(r){
-   if(r.error) return say('خطأ: '+(r.error.message==='Invalid login credentials'?'بريد أو كلمة مرور غير صحيحة':r.error.message));
+   if(r.error)return say('خطأ: '+(r.error.message==='Invalid login credentials'?'بريد أو كلمة مرور غير صحيحة':r.error.message));
    location='app.html';
   });
  }else{var n=document.getElementById('f_name').value.trim();
-  if(n.length<2) return say('أدخل اسمك الكامل.');
+  if(n.length<2)return say('أدخل اسمك الكامل.');
   say('جارٍ إنشاء الحساب…',true);
   SB.auth.signUp({email:e,password:p}).then(function(r){
-   if(r.error) return say('خطأ: '+r.error.message);
+   if(r.error)return say('خطأ: '+r.error.message);
    var after=function(){say('تم إنشاء الحساب ✓ إن طُلب تأكيد البريد، افتح بريدك ثم سجّل الدخول.',true);document.getElementById('f_pass').value='';};
    if(r.data&&r.data.user&&r.data.session){SB.from('profiles').update({full_name:n}).eq('id',r.data.user.id).then(after);}else{after();}
   });
  }
 }
+function glogin(){
+ if(!SB)return say('لم يتم ربط قاعدة البيانات بعد.');
+ say('جارٍ تحويلك إلى Google…',true);
+ SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://menadcrypto.github.io/scamshield/app.html'}}).then(function(r){
+  if(r.error)say('تعذر فتح Google: تأكد من تفعيل مزود Google في Supabase. ('+r.error.message+')');
+ });
+}
+document.getElementById('f_code')&&document.getElementById('f_code').addEventListener('keydown',function(ev){if(ev.key==='Enter')go();});
+document.getElementById('f_pass').addEventListener('keydown',function(ev){if(ev.key==='Enter')go();});
 SB&&SB.auth.getSession().then(function(r){if(r.data&&r.data.session)location='app.html';});
 </script>
 </body>
