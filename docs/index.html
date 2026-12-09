@@ -10,7 +10,7 @@
 :root{--navy:#060B1C;--navy2:#0E1836;--blue:#2E6BFF;--teal:#17C3B2;--txt:#EAF1FF;--dim:#9FB0D6;--line:rgba(255,255,255,.09)}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Cairo,sans-serif;background:linear-gradient(160deg,#04060F,#0B1430 55%,#062022);color:var(--txt);min-height:100vh;display:flex;flex-direction:column}
-.hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 18px}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 18px 24px}
 .logo{display:inline-flex;align-items:center;gap:12px;font-weight:900;font-size:2rem}
 .logo .sh{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:0 14px 40px rgba(46,107,255,.35)}
 .tag{color:#5FE3D6;font-weight:700;direction:ltr;margin-top:6px}
@@ -19,7 +19,16 @@ p{color:var(--dim);max-width:560px;margin-top:10px;line-height:2;font-size:.95re
 .btns{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap;justify-content:center}
 .btn{border:0;border-radius:14px;padding:14px 26px;font-family:Cairo;font-weight:800;font-size:1rem;color:#fff;background:linear-gradient(90deg,var(--blue),var(--teal));cursor:pointer;text-decoration:none}
 .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--txt)}
-
+.feats{max-width:920px;margin:0 auto;padding:6px 18px 34px;text-align:center;width:100%}
+.feats h2{font-size:1.25rem;font-weight:900}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+@media(max-width:620px){.fgrid{grid-template-columns:1fr}}
+.feat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:14px;text-decoration:none;color:var(--txt);display:block;text-align:right;transition:transform .15s}
+.feat:hover{transform:translateY(-3px)}
+.feat img{width:100%;border-radius:12px;display:block}
+.feat h3{font-size:.95rem;font-weight:800;margin-top:10px}
+.feat p{font-size:.78rem;color:var(--dim);line-height:1.9;margin-top:4px;text-align:right}
+footer{padding:18px;text-align:center;color:#5B6B8C;font-size:.78rem;border-top:1px solid var(--line)}
 footer a{color:#9DB9FF;text-decoration:none;margin:0 8px}
 </style>
 </head>
@@ -33,7 +42,32 @@ footer a{color:#9DB9FF;text-decoration:none;margin:0 8px}
     <a class="btn" href="login.html">أنشئ حسابك مجاناً</a>
     <a class="btn ghost" href="app.html">لدي حساب</a>
     <a class="btn ghost" href="scan.html">فحص رابط أو رسالة</a>
-    <a class="btn ghost" href="design.html">شاهد التصميم</a>
+  </div>
+</div>
+
+<div class="feats">
+  <h2>كيف يحميك ScamShield؟</h2>
+  <div class="fgrid">
+    <a class="feat" href="scan.html#link">
+      <img src="img/feat-link.jpg" alt="فحص الروابط المشبوهة">
+      <h3>🔗 فحص الروابط</h3>
+      <p>ألصق أي رابط واحصل على حكم صريح: آمن، مشتبه فيه، أو خطر، مع أسباب موزونة لكل مؤشر: انتحال نطاقات بريد الجزائر والبنوك، روابط IP ومختصرات، واتصالات غير مشفرة.</p>
+    </a>
+    <a class="feat" href="scan.html#message">
+      <img src="img/feat-message.jpg" alt="تحليل الرسائل الاحتيالية">
+      <h3>✉️ تحليل الرسائل</h3>
+      <p>نحلل رسائل SMS وواتساب بالعربية والدارجة: طلبات رمز OTP، انتحال بريد الجزائر والبنوك، جوائز وهمية، وطلبات تحويل مال، مع درجة خطورة من 100 وشرح واضح.</p>
+    </a>
+    <a class="feat" href="apk.html">
+      <img src="img/feat-apk.jpg" alt="فاحص تطبيقات APK">
+      <h3>📱 فاحص APK</h3>
+      <p>فحص حقيقي داخل متصفحك: البصمة الرقمية SHA-256، التوقيع، والأذونات الخطرة المستخرجة من التطبيق نفسه، والملف لا يُرفع لأي خادم ولا يُحفظ.</p>
+    </a>
+    <a class="feat" href="protect.html">
+      <img src="img/feat-money.jpg" alt="الحماية المالية BaridiMob والبطاقة الذهبية">
+      <h3>💳 الحماية المالية</h3>
+      <p>فاحص RIP/CCP يكشف الأرقام المزوّرة قبل التحويل، وقواعد BaridiMob والبطاقة الذهبية، والقاعدة الذهبية: رمز OTP لا يُشارك أبداً مهما كانت الجهة المُدّعية.</p>
+    </a>
   </div>
 </div>
 
