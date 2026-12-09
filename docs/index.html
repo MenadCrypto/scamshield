@@ -24,6 +24,8 @@ p{color:var(--dim);max-width:560px;margin-top:10px;line-height:2;font-size:.95re
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
 @media(max-width:620px){.fgrid{grid-template-columns:1fr}}
 .feat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:14px;text-decoration:none;color:var(--txt);display:block;text-align:right;transition:transform .15s}
+.feat:last-child{grid-column:1/-1}
+.feat:last-child img{max-height:250px;object-fit:cover;width:100%}
 .feat:hover{transform:translateY(-3px)}
 .feat img{width:100%;border-radius:12px;display:block}
 .feat h3{font-size:.95rem;font-weight:800;margin-top:10px}
