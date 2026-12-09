@@ -47,6 +47,7 @@ label{font-size:.75rem;color:var(--dim);display:block;margin-top:8px}
     <button class="tab on" id="t_reports" onclick="setTab('reports')">🚩 البلاغات</button>
     <button class="tab" id="t_intel" onclick="setTab('intel')">🧠 قاعدة التهديدات</button>
     <button class="tab" id="t_ai" onclick="setTab('ai')">🤖 مفتاح الذكاء الاصطناعي</button>
+    <button class="tab" id="t_codes" onclick="setTab('codes')">🔑 أكواد التفعيل</button>
   </div>
 
   <div id="p_reports"><div class="card"><h3 style="font-size:.9rem;font-weight:800">بلاغات بانتظار المراجعة</h3><div id="rep_list"><p class="empty">جارٍ التحميل…</p></div></div></div>
@@ -70,6 +71,19 @@ label{font-size:.75rem;color:var(--dim);display:block;margin-top:8px}
       <p id="key_status" class="muted" style="margin-top:8px"></p>
     </div>
   </div>
+
+  <div id="p_codes" class="hidden">
+    <div class="card"><h3 style="font-size:.9rem;font-weight:800">توليد أكواد تفعيل</h3>
+      <label>الخطة</label><select id="c_plan"><option value="premium">Premium — 2,900 دج/سنة</option><option value="family">Family — 5,900 دج/سنة</option></select>
+      <label>العدد (1-20)</label><input type="text" id="c_count" style="direction:ltr;text-align:left" placeholder="5">
+      <label>ملاحظة (اختياري)</label><input type="text" id="c_note" placeholder="مثال: وصل رقم 1234 — Premium">
+      <button class="act ok" style="margin-top:10px;width:100%" onclick="genCodes()">🔑 توليد الأكواد</button>
+      <p id="gen_out" class="muted" style="margin-top:8px"></p>
+      <p class="muted" style="margin-top:4px">الإجراء عندك: بعد وصول الوصل على واتساب، سلّم الكود للمشترك (بريد + اسم الخطة). كل كود يُستعمل مرة واحدة فقط.</p>
+    </div>
+    <div class="card"><h3 style="font-size:.9rem;font-weight:800">كل الأكواد</h3><div id="codes_list"><p class="empty">جارٍ التحميل…</p></div></div>
+  </div>
+>
 </div>
 <div class="wrap" id="loading" style="text-align:center;padding-top:80px;color:var(--dim)">جارٍ التحميل…</div>
 <div class="wrap" id="denied" style="display:none;text-align:center;padding-top:80px;color:var(--dim)">هذه الصفحة للمدير فقط.</div>
@@ -89,11 +103,11 @@ SB.auth.getSession().then(function(r){
   if(!(p.data&&p.data.is_admin)){document.getElementById('loading').style.display='none';document.getElementById('denied').style.display='block';return;}
   document.getElementById('loading').style.display='none';
   document.getElementById('app').style.display='block';
-  loadReports();loadIntel();loadKey();
+  loadReports();loadIntel();loadKey();loadCodes();
  });
 });
 function setTab(t){
- ['reports','intel','ai'].forEach(function(x){
+ ['reports','intel','ai','codes'].forEach(function(x){
   document.getElementById('t_'+x).className='tab'+(x===t?' on':'');
   document.getElementById('p_'+x).className=(x===t)?'':'hidden';
  });
@@ -148,6 +162,42 @@ function saveKey(){
  if(!v){document.getElementById('key_status').textContent='أدخل المفتاح أولاً.';return;}
  SB.from('settings').upsert({key:'aiKey',value:v}).then(function(){document.getElementById('key_status').textContent='تم الحفظ ✓ الميزة فعّالة الآن في أداة الفحص.';},function(){document.getElementById('key_status').textContent='تعذر الحفظ.';});
 }
+
+var CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);var o='';for(var i=0;i<n;i++)o+=CHARS[a[i]%CHARS.length];return o;}
+function genCode(){return 'SS-'+rnd(4)+'-'+rnd(4)+'-'+rnd(4);}
+function genCodes(){
+ var plan=document.getElementById('c_plan').value;
+ var n=parseInt(document.getElementById('c_count').value,10);
+ var note=document.getElementById('c_note').value.trim()||null;
+ if(!n||n<1||n>20){document.getElementById('gen_out').textContent='العدد يجب أن يكون بين 1 و 20.';return;}
+ var rows=[];for(var i=0;i<n;i++)rows.push({code:genCode(),plan:plan,note:note,created_by:U.id});
+ SB.from('activation_codes').insert(rows).then(function(q){
+  if(q.error){document.getElementById('gen_out').textContent='خطأ: '+q.error.message;return;}
+  var txt=rows.map(function(r){return r.code;}).join('\n');
+  document.getElementById('gen_out').innerHTML='تم توليد '+n+' كود ✓ <button class="act del" onclick="copyAll()">📋 نسخ الكل</button><div class="payload" id="gen_codes">'+esc(txt)+'</div>';
+  loadCodes();
+ });
+}
+function copyAll(){navigator.clipboard.writeText(document.getElementById('gen_codes').textContent);}
+function loadCodes(){
+ SB.from('activation_codes').select('*').order('created_at',{ascending:false}).limit(100).then(function(q){
+  var rows=q.data||[];
+  var ids=[];rows.forEach(function(r){if(r.redeemed_by&&ids.indexOf(r.redeemed_by)<0)ids.push(r.redeemed_by);});
+  var mails={};
+  var fin=function(){
+   document.getElementById('codes_list').innerHTML=rows.length?rows.map(function(r){
+    var used=!!r.redeemed_by;
+    return '<div class="item"><span class="chip '+(used?'g':'o')+'">'+(used?'مستعمل':'متاح')+'</span> <span class="chip" style="background:rgba(46,107,255,.14);color:#9DB9FF;border:1px solid rgba(46,107,255,.3)">'+(r.plan==='family'?'Family':'Premium')+'</span> <span class="muted">'+new Date(r.created_at).toLocaleDateString('ar-DZ')+(r.note?' · '+esc(r.note):'')+'</span><div class="payload">'+esc(r.code)+'</div>'+(used?'<p class="muted" style="margin-top:4px">استعمله: '+(mails[r.redeemed_by]||r.redeemed_by.slice(0,8))+' · '+new Date(r.redeemed_at).toLocaleString('ar-DZ')+'</p>':'')+'</div>';
+   }).join(''):'<p class="empty">لا أكواد بعد. ولّد أول كود من الأعلى.</p>';
+  };
+  if(!ids.length){fin();return;}
+  SB.from('profiles').select('id,email').in('id',ids).then(function(p){
+   (p.data||[]).forEach(function(x){mails[x.id]=x.email;});fin();
+  },fin);
+ });
+}
+
 </script>
 </body>
 </html>

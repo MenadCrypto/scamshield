@@ -64,8 +64,9 @@ a{color:#9DB9FF;text-decoration:none}
     <div class="stat"><b id="dev_b">0</b><span>أجهزة مرتبطة</span></div>
     <div class="stat"><b id="scan_b">0</b><span>فحوصات مسجّلة</span></div>
   </div>
+  <a href="subscribe.html"><button class="big">⭐ ترقية أو تفعيل الاشتراك — الأسعار والدفع</button></a>
 
-  <div class="card"><h3>أجهزتي</h3><div id="dev_list"></div><p>سيُضاف ربط الجهاز تلقائياً في مرحلة تطبيق الهاتف.</p></div>
+  <div class="card"><h3>أجهزتي</h3><div id="dev_list"></div><p id="plan_lim" style="margin-top:6px"></p><p>سيُضاف ربط الجهاز تلقائياً في مرحلة تطبيق الهاتف.</p></div>
   <div class="card"><h3>آخر الفحوصات</h3><div id="scan_list"></div></div>
 
   <div class="card"><h3>🚨 وقعت في احتيال؟</h3><p>لا تنتظر: إن أدخلت بياناتك في رابط مشبوه، غيّر كلمة مرورك فوراً وتواصل مع البنك أو بريد الجزائر. قريباً: مركز المساعدة والإبلاغ داخل التطبيق.</p></div>
@@ -95,7 +96,9 @@ else SB.auth.getSession().then(function(r){
    var d=q.data;
    var names={free:'مجانية (Free)',premium:'Premium',family:'Family'};
    document.getElementById('plan_b').textContent=d?names[d.plan]||d.plan:'Free';
-   document.getElementById('exp_b').textContent=d&&d.expires_at?new Date(d.expires_at).toLocaleDateString('ar-DZ'):'غير محدد (مجانية)';
+   document.getElementById('exp_b').textContent=d&&d.expires_at?((new Date(d.expires_at)<new Date()?'منتهية ':'')+new Date(d.expires_at).toLocaleDateString('ar-DZ')):'غير محدد (مجانية)';
+   var LIM={free:'حد الخطة المجانية: جهاز واحد',premium:'حد Premium: جهاز واحد',family:'حد Family: حتى 5 أجهزة'};
+   document.getElementById('plan_lim').textContent=d?LIM[d.plan]||'':'';
  });
  SB.from('devices').select('id,name,platform').eq('user_id',u.id).then(function(q){
    var rows=q.data||[];

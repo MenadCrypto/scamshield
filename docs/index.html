@@ -30,6 +30,19 @@ p{color:var(--dim);max-width:560px;margin-top:10px;line-height:2;font-size:.95re
 .feat img{width:100%;border-radius:12px;display:block}
 .feat h3{font-size:.95rem;font-weight:800;margin-top:10px}
 .feat p{font-size:.78rem;color:var(--dim);line-height:1.9;margin-top:4px;text-align:right}
+.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:18px;text-align:right}
+@media(max-width:680px){.pgrid{grid-template-columns:1fr}}
+.plan{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column}
+.plan.hot{border-color:rgba(23,195,178,.45)}
+.plan h3{font-size:.95rem;font-weight:800}
+.price{font-size:1.5rem;font-weight:900;margin-top:6px}
+.price span{font-size:.72rem;color:var(--dim);font-weight:700}
+.plan ul{list-style:none;margin-top:8px;flex:1}
+.plan li{font-size:.76rem;color:var(--dim);line-height:2;padding-right:14px;position:relative}
+.plan li:before{content:"✓";position:absolute;right:0;color:var(--teal);font-weight:800}
+.pbtn{border:0;border-radius:12px;padding:11px;font-family:Cairo;font-weight:800;font-size:.85rem;color:#fff;background:linear-gradient(90deg,var(--blue),var(--teal));cursor:pointer;text-decoration:none;text-align:center;display:block;margin-top:12px}
+.pbtn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--txt)}
+.plansnote{text-align:center;color:var(--dim);font-size:.74rem;margin-top:12px;line-height:1.9}
 footer{padding:18px;text-align:center;color:#5B6B8C;font-size:.78rem;border-top:1px solid var(--line)}
 footer a{color:#9DB9FF;text-decoration:none;margin:0 8px}
 </style>
@@ -78,6 +91,30 @@ footer a{color:#9DB9FF;text-decoration:none;margin:0 8px}
   </div>
   </div>
 
-<footer>© 2026 ScamShield AI · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></footer>
+<div class="feats" id="plans">
+  <h2>اشتراك سنوي، بلا مفاجآت</h2>
+  <div class="pgrid">
+    <div class="plan">
+      <h3>🆓 مجانية</h3>
+      <div class="price">0 <span>دج / سنة</span></div>
+      <ul><li>أدوات الفحص الأساسية: الروابط والرسائل</li><li>دليل الحماية المالية مجاناً</li><li>جهاز واحد</li></ul>
+      <a class="pbtn ghost" href="login.html">ابدأ مجاناً</a>
+    </div>
+    <div class="plan hot">
+      <h3>⭐ Premium</h3>
+      <div class="price">2,900 <span>دج / سنة</span></div>
+      <ul><li>كل أدوات الحماية بلا قيود</li><li>تحديثات قاعدة التهديدات الجزائرية</li><li>تحليل بالذكاء الاصطناعي عند تفعيله</li><li>جهاز واحد</li></ul>
+      <a class="pbtn" href="subscribe.html">اشترِك الآن</a>
+    </div>
+    <div class="plan">
+      <h3>👨‍👩‍👧‍👦 Family</h3>
+      <div class="price">5,900 <span>دج / سنة</span></div>
+      <ul><li>كل مزايا Premium</li><li>حتى 5 أجهزة للعائلة</li><li>حماية الوالدين والأطفال من النصب</li></ul>
+      <a class="pbtn" href="subscribe.html">اشترِك الآن</a>
+    </div>
+  </div>
+  <p class="plansnote">تدفع مرة واحدة في السنة عبر CCP أو BaridiMob، بلا تجديد تلقائي. لا تفعيل إلا بعد وصول الوصل.</p>
+</div>
+<footer>© 2026 ScamShield AI · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a><a href="subscribe.html">الاشتراكات</a></footer>
 </body>
 </html>
