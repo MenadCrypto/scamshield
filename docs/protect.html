@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScamShield AI — الحماية المالية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#060B1C;--navy2:#0E1836;--blue:#2E6BFF;--teal:#17C3B2;--txt:#EAF1FF;--dim:#9FB0D6;--line:rgba(255,255,255,.09)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Cairo,sans-serif;background:linear-gradient(160deg,#04060F,#0B1430 60%,#062022);color:var(--txt);min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(6,11,28,.9);backdrop-filter:blur(8px);z-index:5}
+.top b{font-size:1.05rem}
+.top a{color:#9DB9FF;text-decoration:none;font-weight:700;font-size:.8rem}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.2rem;font-weight:900}
+.sub{color:var(--dim);font-size:.82rem;margin-top:2px}
+.card{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.card h3{font-size:.95rem;font-weight:800}
+.card p{font-size:.8rem;color:var(--dim);line-height:1.9;margin-top:4px}
+.card ul{margin:8px 18px 0 0;padding:0}
+.card li{font-size:.8rem;color:var(--txt);line-height:2}
+input[type=text]{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:Cairo;font-size:.95rem;padding:12px;direction:ltr;text-align:left;letter-spacing:1px}
+.go{display:block;width:100%;border:0;border-radius:14px;padding:12px;font-family:Cairo;font-weight:800;font-size:.9rem;color:#fff;background:linear-gradient(90deg,var(--blue),var(--teal));cursor:pointer;margin-top:10px}
+.chip{font-size:.75rem;font-weight:800;padding:5px 14px;border-radius:999px;display:inline-block}
+.chip.r{background:rgba(255,71,87,.15);color:#FF8A93;border:1px solid rgba(255,71,87,.4)}
+.chip.o{background:rgba(23,195,178,.14);color:#6FE8DB;border:1px solid rgba(23,195,178,.35)}
+.chip.g{background:rgba(120,140,180,.14);color:#AEBEDD;border:1px solid rgba(120,140,180,.3)}
+.big{font-size:1rem;font-weight:900;color:var(--txt)}
+.big.red{color:#FF8A93}
+.note{font-size:.72rem;color:var(--dim);line-height:1.9;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.otp{border:1px solid rgba(255,71,87,.4);background:rgba(255,71,87,.08);border-radius:18px;padding:16px;margin-top:14px}
+.otp h3{color:#FF8A93;font-size:.95rem;font-weight:800}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>🛡️ ScamShield <span style="color:var(--teal)">AI</span></b>
+  <a href="app.html">لوحة التحكم</a>
+</div>
+<div class="wrap">
+  <h1>الحماية المالية</h1>
+  <p class="sub">أدوات وقواعد عملية لحماية أموالك في BaridiMob والبطاقة الذهبية والتحويلات البريدية.</p>
+
+  <div class="otp">
+    <h3>⛔ القاعدة الذهبية: رمز OTP</h3>
+    <p style="color:var(--txt)">لن يطلب منك بريد الجزائر ولا أي بنك رمز التأكيد OTP أبداً، لا بالهاتف ولا بالرسائل ولا بالبريد. أي شخص يطلبه منك هو نصاب، حتى لو ادّعى أنه البنك أو الشرطة أو بريد الجزائر. لا ترسله أبداً، حتى لو طُلب منك "لإلغاء عملية" أو "لإثبات هويتك".</p>
+  </div>
+
+  <div class="card">
+    <h3>🔍 فاحص RIP / CCP</h3>
+    <p>تحقق من رقم الحساب البريدي قبل أي تحويل: الخوارزمية تكشف الأرقام المنقولة خطأ أو المزوّرة.</p>
+    <input type="text" id="rib" placeholder="RIP 12 رقم أو RIB BaridiMob 20 رقم" onkeydown="if(event.key==='Enter')rip()">
+    <button class="go" onclick="rip()">تحقق من الرقم</button>
+    <div id="rip_res" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h3>🏦 BaridiMob بأمان</h3>
+    <ul>
+      <li>التطبيق الرسمي فقط من Google Play أو App Store، لا تثبّت نسخاً مرسلة برابط.</li>
+      <li>الموقع الرسمي الوحيد: <b>baridimob.poste.dz</b> — أي عنوان آخر يشبهه هو احتيال.</li>
+      <li>لا تحفظ الرمز السري في الهاتف أو ملاحظات، وغيّره دورياً.</li>
+      <li>فعّل الإشعارات لترى كل عملية على حسابك فوراً.</li>
+      <li>عند الدخول من جهاز عام، سجّل خروجك دائماً.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>💳 البطاقة الذهبية (CIB)</h3>
+    <ul>
+      <li>لا تعطِ رقم البطاقة ولا رمز CVV ولا تاريخ صلاحيتها لأي شخص أو موقع غير موثوق.</li>
+      <li>اشترِ فقط على مواقع تبدأ بـ https وتتاجر بسمعة معروفة.</li>
+      <li>إشعار بالعملية لم تجرِها = اتصل فوراً بخدمة عملاء بريد الجزائر لإيقاف البطاقة.</li>
+      <li>احتفظ بفواتير عملياتك حتى تسوية أي خلاف.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>✅ قبل أي تحويل مال</h3>
+    <ul>
+      <li>تحقق من RIP بأداة الفحص أعلاه، وليس من رسالة أُرسلت لك.</li>
+      <li>اتصل بالمستلم على رقم تعرفه أنت مسبقاً، لا على رقم ورد في الرسالة.</li>
+      <li>طلب تحويل أتاه بريد أو مكالمة مفاجئة = توقف واسأل جهة رسمية.</li>
+      <li>احتفظ بوصل التحويل ولقطة شاشة حتى إتمام العملية.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🚨 وقعت في الفخ؟</h3>
+    <p>لا تنتظر: اتصل فوراً بخدمة عملاء بريد الجزائر لإيقاف البطاقة أو الحساب، وبلّغ الشرطة وفق الإجراءات القانونية، واحتفظ بكل الرسائل والوصلات كدليل. كل دقيقة تُقصّر فرص استرجاع المبلغ.</p>
+  </div>
+</div>
+
+<script>
+function rip(){
+ var v=(document.getElementById('rip').value||'').replace(/\D/g,'');
+ var el=document.getElementById('rip_res');
+ if(v.length===20)v=v.slice(8);
+ if(v.length!==12){el.innerHTML='<span class="chip g">أدخل RIP من 12 رقماً (10 للحساب + 2 للمفتاح) أو RIB BaridiMob الكامل من 20 رقماً</span>';return;}
+ var acc=v.slice(0,10),key=parseInt(v.slice(10),10),n=parseInt(acc,10);
+ if(isNaN(n)){el.innerHTML='<span class="chip g">رقم غير صالح</span>';return;}
+ var calc=97-(n%97);if(calc===97)calc=0;
+ var ok=key===calc||calc===0&&key===97;
+ var accF=acc.replace(/(\d{4})(?=\d)/g,'$1 ');
+ el.innerHTML=ok
+  ?'<span class="chip o">✓ المفتاح مطابق</span><p class="big" style="margin-top:6px">'+accF+' · clé '+v.slice(10)+'</p><p>بنية الرقم سليمة وفق خوارزمية بريد الجزائر. تطابق المفتاح لا يعني أن الحساب يخص صاحب الادعاء: تأكد من المالك بطريقة ثانية (اتصال على رقم تعرفه) قبل أي تحويل.</p>'
+  :'<span class="chip r">✗ المفتاح غير مطابق</span><p class="big red" style="margin-top:6px">'+accF+' · clé '+v.slice(10)+'</p><p>المفتاح الصحيح لهذا الحساب هو '+calc+'. الرقم منقول خطأ أو مزوّر عمداً: لا تحوّل أي مبلغ قبل التحقق من المستلم مباشرة.</p>';
+}
+</script>
+</body>
+</html>
