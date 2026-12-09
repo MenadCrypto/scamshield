@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScamShield AI — الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#060B1C;--navy2:#0E1836;--blue:#2E6BFF;--teal:#17C3B2;--txt:#EAF1FF;--dim:#9FB0D6;--line:rgba(255,255,255,.09)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Cairo,sans-serif;background:linear-gradient(160deg,#04060F,#0B1430 60%,#062022);color:var(--txt);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+.box{width:100%;max-width:400px}
+.logo{text-align:center;font-weight:900;font-size:1.5rem;margin-bottom:6px}
+.logo .sh{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--blue),var(--teal));display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:8px}
+.tag{text-align:center;color:#5FE3D6;font-weight:700;direction:ltr;font-size:.85rem}
+.tabs{display:flex;background:rgba(255,255,255,.05);border-radius:14px;padding:4px;gap:4px;margin:20px 0 14px}
+.tabs span{flex:1;text-align:center;padding:10px;border-radius:11px;font-weight:800;font-size:.9rem;color:var(--dim);cursor:pointer}
+.tabs span.on{background:linear-gradient(90deg,var(--blue),var(--teal));color:#fff}
+label{font-size:.78rem;color:var(--dim)}
+input{width:100%;background:rgba(255,255,255,.06);border:1.5px solid var(--line);border-radius:13px;padding:12px;color:var(--txt);font-family:Cairo;font-size:.92rem;margin:5px 0 12px}
+button{width:100%;border:0;border-radius:14px;padding:13px;font-family:Cairo;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(90deg,var(--blue),var(--teal));cursor:pointer}
+.msg{min-height:22px;font-size:.8rem;font-weight:700;margin-top:10px;text-align:center}
+.ok{color:#6FE8DB}.err{color:#FF8B95}
+a.back{color:var(--dim);font-size:.8rem;text-decoration:none;display:block;text-align:center;margin-top:14px}
+.note{font-size:.72rem;color:#5B6B8C;text-align:center;margin-top:14px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="box">
+  <div style="text-align:center"><span class="sh">🛡️</span></div>
+  <div class="logo">ScamShield <span style="color:var(--teal)">AI</span></div>
+  <div class="tag">Your Digital Security Guardian</div>
+  <div class="tabs"><span id="t_li" class="on" onclick="mode('li')">دخول</span><span id="t_su" onclick="mode('su')">حساب جديد</span></div>
+  <div id="su_fields" style="display:none"><label>الاسم الكامل</label><input id="f_name" autocomplete="name"></div>
+  <label>البريد الإلكتروني</label><input id="f_email" type="email" autocomplete="email" style="direction:ltr">
+  <label>كلمة المرور (6 أحرف على الأقل)</label><input id="f_pass" type="password" autocomplete="current-password" style="direction:ltr">
+  <button id="btn" onclick="go()">الدخول</button>
+  <div class="msg" id="msg"></div>
+  <a class="back" href="index.html">← الرئيسية</a>
+  <p class="note">لا نخزّن كلمات المرور ولا رموز التحقق OTP. بياناتك مشفّرة أثناء النقل والتخزين.</p>
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SB = (window.SS && window.SS.supabaseUrl && window.SS.supabaseKey && typeof supabase !== 'undefined')
+  ? supabase.createClient(window.SS.supabaseUrl, window.SS.supabaseKey) : null;
+var M='li';
+function mode(m){M=m;
+ document.getElementById('t_li').className = m==='li'?'on':'';
+ document.getElementById('t_su').className = m==='su'?'on':'';
+ document.getElementById('su_fields').style.display = m==='su'?'block':'none';
+ document.getElementById('btn').textContent = m==='su'?'إنشاء الحساب':'الدخول';
+ document.getElementById('msg').textContent='';
+}
+function say(t,ok){var m=document.getElementById('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');}
+function go(){
+ if(!SB) return say('لم يتم ربط قاعدة البيانات بعد. أرسل لي رابط المشروع والمفتاح العام لأوصله.');
+ var e=document.getElementById('f_email').value.trim(), p=document.getElementById('f_pass').value;
+ if(!e||p.length<6) return say('أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.');
+ if(M==='li'){say('جارٍ الدخول…',true);
+  SB.auth.signInWithPassword({email:e,password:p}).then(function(r){
+   if(r.error) return say('خطأ: '+(r.error.message==='Invalid login credentials'?'بريد أو كلمة مرور غير صحيحة':r.error.message));
+   location='app.html';
+  });
+ }else{var n=document.getElementById('f_name').value.trim();
+  if(n.length<2) return say('أدخل اسمك الكامل.');
+  say('جارٍ إنشاء الحساب…',true);
+  SB.auth.signUp({email:e,password:p}).then(function(r){
+   if(r.error) return say('خطأ: '+r.error.message);
+   var after=function(){say('تم إنشاء الحساب ✓ إن طُلب تأكيد البريد، افتح بريدك ثم سجّل الدخول.',true);document.getElementById('f_pass').value='';};
+   if(r.data&&r.data.user&&r.data.session){SB.from('profiles').update({full_name:n}).eq('id',r.data.user.id).then(after);}else{after();}
+  });
+ }
+}
+SB&&SB.auth.getSession().then(function(r){if(r.data&&r.data.session)location='app.html';});
+</script>
+</body>
+</html>

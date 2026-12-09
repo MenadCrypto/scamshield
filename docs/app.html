@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScamShield AI — لوحة الحماية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#060B1C;--navy2:#0E1836;--blue:#2E6BFF;--teal:#17C3B2;--txt:#EAF1FF;--dim:#9FB0D6;--line:rgba(255,255,255,.09)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Cairo,sans-serif;background:linear-gradient(160deg,#04060F,#0B1430 60%,#062022);color:var(--txt);min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(6,11,28,.9);backdrop-filter:blur(8px);z-index:5}
+.top b{font-size:1.05rem}
+.top button{border:1.5px solid var(--line);background:transparent;color:var(--txt);border-radius:10px;padding:7px 14px;font-family:Cairo;font-weight:700;font-size:.8rem;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.25rem;font-weight:900;margin-bottom:2px}
+.sub{color:var(--dim);font-size:.82rem}
+.card{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.card h3{font-size:.95rem;font-weight:800}
+.card p{font-size:.8rem;color:var(--dim);line-height:1.9;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.1rem}
+.stat span{font-size:.66rem;color:var(--dim)}
+.chip{font-size:.68rem;font-weight:800;padding:3px 10px;border-radius:999px;display:inline-block}
+.chip.o{background:rgba(23,195,178,.14);color:#6FE8DB;border:1px solid rgba(23,195,178,.35)}
+.chip.w{background:rgba(255,176,32,.14);color:#FFC55C;border:1px solid rgba(255,176,32,.35)}
+.chip.g{background:rgba(120,140,180,.14);color:#AEBEDD;border:1px solid rgba(120,140,180,.3)}
+.li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}
+.empty{text-align:center;color:var(--dim);font-size:.8rem;padding:14px 0}
+.big{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-family:Cairo;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(90deg,var(--blue),var(--teal));cursor:pointer;margin-top:12px}
+a{color:#9DB9FF;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>🛡️ ScamShield <span style="color:var(--teal)">AI</span></b>
+  <button onclick="out()">خروج</button>
+</div>
+<div class="wrap" id="app" style="display:none">
+  <h1>مرحباً <span id="uname"></span></h1>
+  <p class="sub" id="uemail"></p>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>حالة الحماية</h3><span class="chip w" id="s_chip">قيد الإعداد</span></div>
+    <p id="s_txt">وحدات الفحص (الروابط والرسائل وAPK) قيد البناء في المراحل القادمة. حسابك واشتراكك وبياناتك جاهزة الآن، وسنربط كل وحدة هنا فور جاهزيتها.</p>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="stat"><b id="plan_b">—</b><span>خطتك</span></div>
+    <div class="stat"><b id="exp_b">—</b><span>تنتهي في</span></div>
+    <div class="stat"><b id="dev_b">0</b><span>أجهزة مرتبطة</span></div>
+    <div class="stat"><b id="scan_b">0</b><span>فحوصات مسجّلة</span></div>
+  </div>
+
+  <div class="card"><h3>أجهزتي</h3><div id="dev_list"></div><p>سيُضاف ربط الجهاز تلقائياً في مرحلة تطبيق الهاتف.</p></div>
+  <div class="card"><h3>آخر الفحوصات</h3><div id="scan_list"></div></div>
+
+  <div class="card"><h3>🚨 وقعت في احتيال؟</h3><p>لا تنتظر: إن أدخلت بياناتك في رابط مشبوه، غيّر كلمة مرورك فوراً وتواصل مع البنك أو بريد الجزائر. قريباً: مركز المساعدة والإبلاغ داخل التطبيق.</p></div>
+
+  <a href="index.html"><button class="big">العودة للرئيسية</button></a>
+</div>
+<div class="wrap" id="loading" style="text-align:center;padding-top:80px;color:var(--dim)">جارٍ التحميل…</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SB=(window.SS&&window.SS.supabaseUrl&&window.SS.supabaseKey&&typeof supabase!=='undefined')?supabase.createClient(window.SS.supabaseUrl,window.SS.supabaseKey):null;
+function out(){if(!SB)return location='login.html';SB.auth.signOut().then(function(){location='login.html';});}
+if(!SB){document.getElementById('loading').innerHTML='لم يتم ربط قاعدة البيانات بعد. <a href="index.html">الرئيسية</a>';}
+else SB.auth.getSession().then(function(r){
+ var s=r.data&&r.data.session;
+ if(!s){location='login.html';return;}
+ var u=s.user;
+ document.getElementById('loading').style.display='none';
+ document.getElementById('app').style.display='block';
+ document.getElementById('uemail').textContent=u.email;
+ SB.from('profiles').select('full_name').eq('id',u.id).single().then(function(p){
+   document.getElementById('uname').textContent=(p.data&&p.data.full_name)||'صديقنا';
+ });
+ SB.from('subscriptions').select('plan,status,expires_at').eq('user_id',u.id).order('created_at',{ascending:false}).limit(1).maybeSingle().then(function(q){
+   var d=q.data;
+   var names={free:'مجانية (Free)',premium:'Premium',family:'Family'};
+   document.getElementById('plan_b').textContent=d?names[d.plan]||d.plan:'Free';
+   document.getElementById('exp_b').textContent=d&&d.expires_at?new Date(d.expires_at).toLocaleDateString('ar-DZ'):'غير محدد (مجانية)';
+ });
+ SB.from('devices').select('id,name,platform').eq('user_id',u.id).then(function(q){
+   var rows=q.data||[];
+   document.getElementById('dev_b').textContent=rows.length;
+   document.getElementById('dev_list').innerHTML=rows.length?rows.map(function(d){return '<div class="li"><div><p style="color:#EAF1FF;font-size:.82rem">'+(d.name||'جهاز')+(d.platform?' · '+d.platform:'')+'</p></div></div>';}).join(''):'<p class="empty">لا أجهزة مرتبطة بعد.</p>';
+ });
+ SB.from('scan_log').select('id,kind,verdict,risk_score,created_at').eq('user_id',u.id).order('created_at',{ascending:false}).limit(10).then(function(q){
+   var rows=q.data||[];
+   document.getElementById('scan_b').textContent=rows.length;
+   var names={link:'رابط',message:'رسالة',apk:'ملف APK',image:'صورة'};
+   document.getElementById('scan_list').innerHTML=rows.length?rows.map(function(d){return '<div class="li"><div><p style="color:#EAF1FF;font-size:.82rem">'+(names[d.kind]||d.kind)+(d.verdict?' — '+d.verdict:'')+'</p><p>'+new Date(d.created_at).toLocaleString('ar-DZ')+'</p></div></div>';}).join(''):'<p class="empty">لا فحوصات بعد. وحدات الفحص قيد البناء.</p>';
+ });
+});
+</script>
+</body>
+</html>
