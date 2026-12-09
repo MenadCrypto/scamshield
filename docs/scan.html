@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScamShield AI — أداة الفحص</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#060B1C;--navy2:#0E1836;--blue:#2E6BFF;--teal:#17C3B2;--txt:#EAF1FF;--dim:#9FB0D6;--line:rgba(255,255,255,.09)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Cairo,sans-serif;background:linear-gradient(160deg,#04060F,#0B1430 60%,#062022);color:var(--txt);min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(6,11,28,.9);backdrop-filter:blur(8px);z-index:5}
+.top b{font-size:1.05rem}
+.top a{color:#9DB9FF;text-decoration:none;font-weight:700;font-size:.8rem}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.2rem;font-weight:900}
+.sub{color:var(--dim);font-size:.82rem;margin-top:2px}
+.tabs{display:flex;gap:8px;margin-top:16px}
+.tab{flex:1;border:1.5px solid var(--line);background:transparent;color:var(--dim);border-radius:12px;padding:11px;font-family:Cairo;font-weight:800;font-size:.88rem;cursor:pointer}
+.tab.on{background:linear-gradient(90deg,var(--blue),var(--teal));color:#fff;border-color:transparent}
+.card{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+textarea,input[type=text]{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:Cairo;font-size:.9rem;padding:12px;min-height:110px;resize:vertical}
+input[type=text]{min-height:0}
+.go{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-family:Cairo;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(90deg,var(--blue),var(--teal));cursor:pointer;margin-top:10px}
+.chip{font-size:.72rem;font-weight:800;padding:4px 12px;border-radius:999px;display:inline-block}
+.chip.r{background:rgba(255,71,87,.15);color:#FF8A93;border:1px solid rgba(255,71,87,.4)}
+.chip.w{background:rgba(255,176,32,.14);color:#FFC55C;border:1px solid rgba(255,176,32,.35)}
+.chip.o{background:rgba(23,195,178,.14);color:#6FE8DB;border:1px solid rgba(23,195,178,.35)}
+.chip.g{background:rgba(120,140,180,.14);color:#AEBEDD;border:1px solid rgba(120,140,180,.3)}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;border-radius:99px}
+.res{display:none}
+.score{font-size:2rem;font-weight:900}
+.reason{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:.83rem;line-height:1.8}
+.reason:last-child{border:0}
+.reason b{flex-shrink:0;font-size:.72rem;color:#FFC55C;background:rgba(255,176,32,.12);border-radius:8px;padding:2px 7px}
+.note{font-size:.72rem;color:var(--dim);line-height:1.9;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.empty{text-align:center;color:var(--dim);font-size:.8rem;padding:10px 0}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>🛡️ ScamShield <span style="color:var(--teal)">AI</span></b>
+  <a href="app.html">لوحة التحكم</a>
+</div>
+<div class="wrap" id="app" style="display:none">
+  <h1>أداة الفحص</h1>
+  <p class="sub">كل نتيجة تشرح أسبابها. التحليل استرشادي ولا نحفظ نص رسالتك أبداً.</p>
+
+  <div class="tabs">
+    <button class="tab" id="t_message" onclick="setTab('message')">✉️ تحليل رسالة</button>
+    <button class="tab" id="t_link" onclick="setTab('link')">🔗 فحص رابط</button>
+  </div>
+
+  <div class="card" id="p_message">
+    <textarea id="msg_in" placeholder="ألصق الرسالة المشبوهة هنا (SMS، واتساب، تعليق…) ثم اضغط تحليل. الرسالة لا تُحفظ."></textarea>
+    <button class="go" onclick="run('message')">تحليل الرسالة</button>
+  </div>
+
+  <div class="card" id="p_link" style="display:none">
+    <input type="text" id="link_in" placeholder="ألصق الرابط هنا مثل: http://example.com/offer" style="direction:ltr;text-align:left">
+    <button class="go" onclick="run('link')">فحص الرابط</button>
+  </div>
+
+  <div class="card res" id="res"></div>
+</div>
+<div class="wrap" id="loading" style="text-align:center;padding-top:80px;color:var(--dim)">جارٍ التحميل…</div>
+
+<script src="config.js"></script>
+<script src="shield.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SB=supabase.createClient(window.SS.supabaseUrl,window.SS.supabaseKey);
+var E=window.SS_ENGINE,U=null,INTEL=null;
+var VCOL={"خطر":"r","مشتبه فيه":"w","آمن":"o","منخفض الخطورة":"g","غير مؤكد":"g"};
+var VBAR={"خطر":"linear-gradient(90deg,#FF4757,#FF6B81)","مشتبه فيه":"linear-gradient(90deg,#FFB020,#FFC55C)","آمن":"linear-gradient(90deg,var(--teal),#6FE8DB)","منخفض الخطورة":"linear-gradient(90deg,var(--teal),#6FE8DB)","غير مؤكد":"linear-gradient(90deg,#7A8BB0,#AEBEDD)"};
+SB.auth.getSession().then(function(r){
+ var s=r.data&&r.data.session;
+ if(!s){location='login.html';return;}
+ U=s.user;
+ document.getElementById('loading').style.display='none';
+ document.getElementById('app').style.display='block';
+ var h=(location.hash||'').replace('#','');
+ if(h==='link'||h==='message')setTab(h);else setTab('message');
+ SB.from('threat_intel').select('kind,value,risk').in('kind',['domain','url']).limit(500).then(function(q){INTEL=q.data||[];},function(){INTEL=null;});
+});
+function setTab(t){
+ document.getElementById('t_message').className='tab'+(t==='message'?' on':'');
+ document.getElementById('t_link').className='tab'+(t==='link'?' on':'');
+ document.getElementById('p_message').style.display=t==='message'?'block':'none';
+ document.getElementById('p_link').style.display=t==='link'?'block':'none';
+ document.getElementById('res').style.display='none';
+}
+function matchIntel(host,url){
+ if(!INTEL)return null;url=(url||'').toLowerCase();host=(host||'').toLowerCase();
+ for(var i=0;i<INTEL.length;i++){
+  var v=(INTEL[i].value||'').toLowerCase(),k=INTEL[i].kind;
+  if(k==='domain'&&host&&(host===v||host.indexOf('.'+v)===host.length-v.length-1))return INTEL[i];
+  if(k==='url'&&url&&url.indexOf(v)>=0)return INTEL[i];
+ }
+ return null;
+}
+function run(kind){
+ var input=kind==='link'?document.getElementById('link_in').value.trim():document.getElementById('msg_in').value;
+ if(!input){document.getElementById('res').style.display='block';document.getElementById('res').innerHTML='<p class="empty">أدخل '+(kind==='link'?'رابطاً':'رسالة')+' أولاً.</p>';return;}
+ var r=kind==='link'?E.analyzeLink(input):E.analyzeMessage(input);
+ var links=r.links||[];
+ if(INTEL){
+  var hit=null;
+  if(kind==='link')hit=matchIntel(r.host,input);
+  else{links.forEach(function(l){var h2=matchIntel(l.host,l.url);if(h2){l.verdict='خطر';l.score=Math.max(l.score,h2.risk||80);r.reasons.unshift({t:'الرابط '+l.host+' مدرج في قاعدة التهديدات (بلاغات مؤكدة)',w:h2.risk||80});}});hit=null;}
+  if(hit){r.score=Math.max(r.score,hit.risk||80);r.reasons.unshift({t:'مدرج في قاعدة التهديدات (بلاغات مؤكدة على المنصة)',w:hit.risk||80});}
+ }
+ r.score=Math.min(100,r.score);
+ if(kind==='link'&&r.verdict!=='آمن')r.verdict=r.score>=70?'خطر':(r.score>=35?'مشتبه فيه':'غير مؤكد');
+ var chips={link:'🔗 فحص رابط',message:'✉️ تحليل رسالة'};
+ var out='<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:.95rem">النتيجة · '+chips[kind]+'</h3><span class="chip '+(VCOL[r.verdict]||'g')+'">'+r.verdict+'</span></div>';
+ out+='<div class="bar"><i style="width:'+r.score+'%;background:'+(VBAR[r.verdict]||VBAR['غير مؤكد'])+'"></i></div>';
+ out+='<p style="font-size:.72rem;color:var(--dim)">درجة الخطورة '+r.score+'/100'+(r.confidence!==undefined?' · '+r.confidence+' مؤشرات مكتشفة':'')+'</p>';
+ out+='<div style="margin-top:6px">'+(r.reasons.length?r.reasons.map(function(x){return '<div class="reason">'+(x.w>0?'<b>+'+x.w+'</b>':'<b>—</b>')+'<span>'+x.t+'</span></div>';}).join(''):'<p class="empty">لا مؤشرات معروفة في هذا '+(kind==='link'?'الرابط':'النص')+'.</p>')+'</div>';
+ if(links.length)out+='<p style="font-size:.75rem;color:var(--dim);margin-top:8px">الروابط المكتشفة: '+links.map(function(l){return '<span class="chip '+(VCOL[l.verdict]||'g')+'" style="margin:2px">'+l.host+' · '+l.verdict+'</span>';}).join(' ')+'</p>';
+ out+='<p class="note">⚖️ هذا تحليل استرشادي آلي مبني على قواعد الحيل الشائعة في الجزائر (بريد الجزائر، CCP، BaridiMob، الجوائز، OTP). لا يضمن كشف كل الاحتيال ولا يغني عن حذرك. لا نحفظ نص رسالتك: نسجّل فقط الدرجة والأسباب. في حالة الشك، لا تفتح الرابط ولا ترسل أي رمز، وتحقق من الجهة عبر قنواتها الرسمية.</p>';
+ var el=document.getElementById('res');el.innerHTML=out;el.style.display='block';
+ var row={user_id:U.id,kind:kind==='link'?'link':'message',risk_score:r.score,verdict:r.verdict,result:{reasons:r.reasons}};
+ if(kind==='link')row.result.host=r.host;else row.result.links=links.map(function(l){return{host:l.host,verdict:l.verdict};});
+ SB.from('scan_log').insert(row).then(function(){},function(){});
+}
+</script>
+</body>
+</html>

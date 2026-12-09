@@ -43,10 +43,18 @@ a{color:#9DB9FF;text-decoration:none}
   <p class="sub" id="uemail"></p>
 
   <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h3>حالة الحماية</h3><span class="chip w" id="s_chip">قيد الإعداد</span></div>
-    <p id="s_txt">وحدات الفحص (الروابط والرسائل وAPK) قيد البناء في المراحل القادمة. حسابك واشتراكك وبياناتك جاهزة الآن، وسنربط كل وحدة هنا فور جاهزيتها.</p>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>حالة الحماية</h3><span class="chip o" id="s_chip">وحدتان فعّالتان</span></div>
+    <p id="s_txt">فحص الروابط وتحليل الرسائل جاهزان الآن. فحص APK وصور الإعلانات قادمان في المراحل القادمة.</p>
   </div>
 
+  <div class="card">
+    <h3>أدوات الفحص</h3>
+    <p>ألصق أي رسالة مشبوهة أو رابطاً واحصل على درجة خطورة مع الأسباب، مسجّلة في سجل حسابك.</p>
+    <div class="grid2" style="margin-top:8px">
+      <a href="scan.html#message"><button class="big" style="margin-top:0">✉️ تحليل رسالة</button></a>
+      <a href="scan.html#link"><button class="big" style="margin-top:0">🔗 فحص رابط</button></a>
+    </div>
+  </div>
   <div class="grid2" style="margin-top:14px">
     <div class="stat"><b id="plan_b">—</b><span>خطتك</span></div>
     <div class="stat"><b id="exp_b">—</b><span>تنتهي في</span></div>
@@ -94,7 +102,7 @@ else SB.auth.getSession().then(function(r){
    var rows=q.data||[];
    document.getElementById('scan_b').textContent=rows.length;
    var names={link:'رابط',message:'رسالة',apk:'ملف APK',image:'صورة'};
-   document.getElementById('scan_list').innerHTML=rows.length?rows.map(function(d){return '<div class="li"><div><p style="color:#EAF1FF;font-size:.82rem">'+(names[d.kind]||d.kind)+(d.verdict?' — '+d.verdict:'')+'</p><p>'+new Date(d.created_at).toLocaleString('ar-DZ')+'</p></div></div>';}).join(''):'<p class="empty">لا فحوصات بعد. وحدات الفحص قيد البناء.</p>';
+   document.getElementById('scan_list').innerHTML=rows.length?rows.map(function(d){return '<div class="li"><div><p style="color:#EAF1FF;font-size:.82rem">'+(names[d.kind]||d.kind)+(d.verdict?' — '+d.verdict:'')+'</p><p>'+new Date(d.created_at).toLocaleString('ar-DZ')+'</p></div></div>';}).join(''):'<p class="empty">لا فحوصات بعد. جرّب أداة الفحص من الأعلى.</p>';
  });
 });
 </script>
