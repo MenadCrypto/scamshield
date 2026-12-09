@@ -48,7 +48,7 @@ a.back{color:var(--dim);font-size:.8rem;text-decoration:none;display:block;text-
   <div class="tabs">
     <span id="t_li" class="on" onclick="mode('li')">دخول</span>
     <span id="t_su" onclick="mode('su')">حساب جديد</span>
-    <span id="t_ph" onclick="mode('ph')">📱 هاتف</span>
+    
   </div>
 
   <div id="f_email_block">
@@ -61,19 +61,7 @@ a.back{color:var(--dim);font-size:.8rem;text-decoration:none;display:block;text-
     </div>
   </div>
 
-  <div id="f_phone_block" style="display:none">
-    <label>رقم الهاتف الجزائري</label>
-    <div class="phrow"><span class="cc">+213</span><input id="f_phone" type="tel" inputmode="numeric" placeholder="5 55 12 34 56" style="direction:ltr" maxlength="10"></div>
-    <p class="hint">سنرسل رمزاً من 6 أرقام عبر رسالة نصية إلى هذا الرقم.</p>
-    <div id="code_block" style="display:none">
-      <label>رمز التحقق</label><input id="f_code" inputmode="numeric" maxlength="6" placeholder="••••••" style="direction:ltr;letter-spacing:6px;text-align:center;font-size:1.1rem">
-    </div>
-  </div>
-
   <button class="go" id="btn" onclick="go()">الدخول</button>
-
-  <div class="or" id="or_div">أو</div>
-  <button class="gbtn" id="gbtn" onclick="glogin()"><span style="font-size:1.05rem">G</span> متابعة بحساب Google</button>
 
   <div class="msg" id="msg"></div>
   <a class="back" href="index.html">← الرئيسية</a>
@@ -85,14 +73,10 @@ a.back{color:var(--dim);font-size:.8rem;text-decoration:none;display:block;text-
 var SB=(window.SS&&window.SS.supabaseUrl&&window.SS.supabaseKey&&typeof supabase!=='undefined')?supabase.createClient(window.SS.supabaseUrl,window.SS.supabaseKey):null;
 var M='li',PH=null;
 function mode(m){M=m;
- ['t_li','t_su','t_ph'].forEach(function(x){document.getElementById(x).className=(x==='t_'+m)?'on':'';});
- document.getElementById('f_email_block').style.display=(m==='ph')?'none':'block';
- document.getElementById('f_phone_block').style.display=(m==='ph')?'block':'none';
- document.getElementById('or_div').style.display='none';
- document.getElementById('gbtn').style.display='none';
- document.getElementById('btn').textContent=(m==='su')?'إنشاء الحساب':(m==='ph'?'إرسال الرمز':'الدخول');
+ ['t_li','t_su'].forEach(function(x){document.getElementById(x).className=(x==='t_'+m)?'on':'';});
+ document.getElementById('su_fields').style.display=(m==='su')?'block':'none';
+ document.getElementById('btn').textContent=(m==='su')?'إنشاء الحساب':'الدخول';
  document.getElementById('msg').textContent='';
- if(m!=='ph'){document.getElementById('or_div').style.display='flex';document.getElementById('gbtn').style.display='flex';}
 }
 function say(t,ok){var m=document.getElementById('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');}
 function togglePass(){
@@ -109,29 +93,6 @@ function normPhone(){
 }
 function go(){
  if(!SB)return say('لم يتم ربط قاعدة البيانات بعد.');
- if(M==='ph'){
-  if(!PH){
-   var ph=normPhone();
-   if(!ph)return say('أدخل رقم الجزائري الصحيح: 9 أرقام بعد 213 (مثال: 555123456).');
-   say('جارٍ إرسال الرمز…',true);
-   SB.auth.signInWithOtp({phone:ph}).then(function(r){
-    if(r.error)return say('تعذر الإرسال: تأكد من ربط مزود الرسائل في Supabase أولًا. ('+r.error.message+')');
-    PH=ph;document.getElementById('code_block').style.display='block';
-    document.getElementById('btn').textContent='تأكيد الرمز والدخول';
-    document.getElementById('f_code').focus();
-    say('أُرسل الرمز إلى '+ph+' ✓',true);
-   });
-  }else{
-   var c=document.getElementById('f_code').value.replace(/\D/g,'');
-   if(c.length!==6)return say('أدخل الرمز المكوّن من 6 أرقام.');
-   say('جارٍ التحقق…',true);
-   SB.auth.verifyOtp({phone:PH,token:c,type:'sms'}).then(function(r){
-    if(r.error)return say('رمز غير صحيح، أعد المحاولة.');
-    location='app.html';
-   });
-  }
-  return;
- }
  var e=document.getElementById('f_email').value.trim(),p=document.getElementById('f_pass').value;
  if(!e||p.length<6)return say('أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.');
  if(M==='li'){say('جارٍ الدخول…',true);
@@ -149,14 +110,8 @@ function go(){
   });
  }
 }
-function glogin(){
- if(!SB)return say('لم يتم ربط قاعدة البيانات بعد.');
- say('جارٍ تحويلك إلى Google…',true);
- SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://menadcrypto.github.io/scamshield/app.html'}}).then(function(r){
-  if(r.error)say('تعذر فتح Google: تأكد من تفعيل مزود Google في Supabase. ('+r.error.message+')');
- });
+;
 }
-document.getElementById('f_code')&&document.getElementById('f_code').addEventListener('keydown',function(ev){if(ev.key==='Enter')go();});
 document.getElementById('f_pass').addEventListener('keydown',function(ev){if(ev.key==='Enter')go();});
 SB&&SB.auth.getSession().then(function(r){if(r.data&&r.data.session)location='app.html';});
 </script>
