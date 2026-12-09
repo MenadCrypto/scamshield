@@ -27,6 +27,15 @@ button.act{border:0;border-radius:10px;padding:8px 14px;font-family:Cairo;font-w
 .no{background:rgba(255,71,87,.25);border:1px solid rgba(255,71,87,.4)}
 .del{background:rgba(255,255,255,.08);border:1px solid var(--line)}
 input[type=text],select{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-family:Cairo;font-size:.85rem;padding:10px;margin-top:6px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:680px){.sgrid{grid-template-columns:1fr 1fr}}
+.sbox{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.sbox b{display:block;font-size:1.2rem}
+.sbox span{font-size:.66rem;color:var(--dim)}
+.urow{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}
+.urow .t2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.urow select{width:auto;min-width:130px;display:inline-block;margin-top:0}
+.chip.p{background:rgba(46,107,255,.14);color:#9DB9FF;border:1px solid rgba(46,107,255,.3)}
 select option{background:#0E1836}
 label{font-size:.75rem;color:var(--dim);display:block;margin-top:8px}
 .chip{font-size:.68rem;font-weight:800;padding:3px 10px;border-radius:999px;display:inline-block}
@@ -44,12 +53,20 @@ label{font-size:.75rem;color:var(--dim);display:block;margin-top:8px}
 <div class="wrap" id="app" style="display:none">
   <h1>لوحة الإدارة</h1>
   <div class="tabs">
-    <button class="tab on" id="t_reports" onclick="setTab('reports')">🚩 البلاغات</button>
+    <button class="tab on" id="t_stats" onclick="setTab('stats')">📊 نظرة عامة</button>
+    <button class="tab" id="t_reports" onclick="setTab('reports')">🚩 البلاغات</button>
     <button class="tab" id="t_intel" onclick="setTab('intel')">🧠 قاعدة التهديدات</button>
     <button class="tab" id="t_ai" onclick="setTab('ai')">🤖 مفتاح الذكاء الاصطناعي</button>
     <button class="tab" id="t_codes" onclick="setTab('codes')">🔑 أكواد التفعيل</button>
+    <button class="tab" id="t_users" onclick="setTab('users')">👥 المستخدمون</button>
+    <button class="tab" id="t_prices" onclick="setTab('prices')">⚙️ الأسعار</button>
   </div>
 
+  <div id="p_stats">
+    <div class="sgrid" id="stats_grid"><div class="sbox"><span>جارٍ التحميل…</span></div></div>
+    <div class="card" style="margin-top:14px"><h3 style="font-size:.9rem;font-weight:800">دليل سريع</h3>
+    <p class="muted" style="margin-top:6px;line-height:2">البلاغات المؤكدة تُدرج تلقائياً في قاعدة التهديدات التي تفحص بها كل المستخدمين. الأكواد المتاحة = أكواد لم تُستعمل بعد. لترقية مشترك مباشرة بعد الدفع: تبويب المستخدمين.</p></div>
+  </div>
   <div id="p_reports"><div class="card"><h3 style="font-size:.9rem;font-weight:800">بلاغات بانتظار المراجعة</h3><div id="rep_list"><p class="empty">جارٍ التحميل…</p></div></div></div>
 
   <div id="p_intel" class="hidden">
@@ -83,7 +100,25 @@ label{font-size:.75rem;color:var(--dim);display:block;margin-top:8px}
     </div>
     <div class="card"><h3 style="font-size:.9rem;font-weight:800">كل الأكواد</h3><div id="codes_list"><p class="empty">جارٍ التحميل…</p></div></div>
   </div>
->
+
+  <div id="p_users" class="hidden">
+    <div class="card"><h3 style="font-size:.9rem;font-weight:800">التحكم في الاشتراكات</h3>
+      <input type="text" id="u_q" placeholder="بحث بالبريد أو الاسم…" oninput="renderUsers()">
+      <div id="users_list"><p class="empty">جارٍ التحميل…</p></div>
+      <p class="muted" style="margin-top:8px">اختر الخطة واضغط تطبيق: Premium أو Family تنتهي بعد سنة كاملة من الآن، والمجانية تلغي الاشتراك المدفوع.</p>
+    </div>
+  </div>
+
+  <div id="p_prices" class="hidden">
+    <div class="card"><h3 style="font-size:.9rem;font-weight:800">أسعار الاشتراك السنوي (دج)</h3>
+      <p class="muted" style="margin-top:6px">تُحدَّث فوراً في صفحة الاشتراكات والصفحة الرئيسية للزوار، بدون تعديل الكود.</p>
+      <label>Premium سنوياً</label><input type="text" id="pr_prem" style="direction:ltr;text-align:left" placeholder="2900">
+      <label>Family سنوياً</label><input type="text" id="pr_fam" style="direction:ltr;text-align:left" placeholder="5900">
+      <button class="act ok" style="margin-top:10px;width:100%" onclick="savePrices()">حفظ الأسعار</button>
+      <p id="pr_status" class="muted" style="margin-top:8px"></p>
+    </div>
+  </div>
+  </div>
 </div>
 <div class="wrap" id="loading" style="text-align:center;padding-top:80px;color:var(--dim)">جارٍ التحميل…</div>
 <div class="wrap" id="denied" style="display:none;text-align:center;padding-top:80px;color:var(--dim)">هذه الصفحة للمدير فقط.</div>
@@ -103,11 +138,11 @@ SB.auth.getSession().then(function(r){
   if(!(p.data&&p.data.is_admin)){document.getElementById('loading').style.display='none';document.getElementById('denied').style.display='block';return;}
   document.getElementById('loading').style.display='none';
   document.getElementById('app').style.display='block';
-  loadReports();loadIntel();loadKey();loadCodes();
+  loadStats();loadReports();loadIntel();loadKey();loadCodes();loadUsers();loadPrices();
  });
 });
 function setTab(t){
- ['reports','intel','ai','codes'].forEach(function(x){
+ ['stats','reports','intel','ai','codes','users','prices'].forEach(function(x){
   document.getElementById('t_'+x).className='tab'+(x===t?' on':'');
   document.getElementById('p_'+x).className=(x===t)?'':'hidden';
  });
@@ -195,6 +230,67 @@ function loadCodes(){
   SB.from('profiles').select('id,email').in('id',ids).then(function(p){
    (p.data||[]).forEach(function(x){mails[x.id]=x.email;});fin();
   },fin);
+ });
+}
+
+
+function cnt(t,fn){var q=SB.from(t).select('id',{count:'exact',head:true});if(fn)fn(q);return q.then(function(r){return r.count||0;});}
+function loadStats(){
+ var d0=new Date();d0.setHours(0,0,0,0);
+ Promise.all([
+  cnt('profiles'),
+  cnt('subscriptions',function(q){q.eq('plan','premium').eq('status','active').gt('expires_at',new Date().toISOString());}),
+  cnt('subscriptions',function(q){q.eq('plan','family').eq('status','active').gt('expires_at',new Date().toISOString());}),
+  cnt('scan_log'),
+  cnt('scan_log',function(q){q.gte('created_at',d0.toISOString());}),
+  cnt('threat_reports',function(q){q.eq('status','pending');}),
+  cnt('activation_codes',function(q){q.is('redeemed_by',null);})
+ ]).then(function(v){
+  var L=[['المستخدمون',v[0]],['اشتراكات Premium نشطة',v[1]],['اشتراكات Family نشطة',v[2]],['فحوصات (الكل)',v[3]],['فحوصات اليوم',v[4]],['بلاغات معلقة',v[5]],['أكواد متاحة',v[6]]];
+  document.getElementById('stats_grid').innerHTML=L.map(function(x){return '<div class="sbox"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>';}).join('');
+ },function(){document.getElementById('stats_grid').innerHTML='<div class="sbox"><span>تعذر تحميل الإحصائيات (تأكد من تشغيل phase6.sql).</span></div>';});
+}
+var PROFILES=[],SUBS={};
+function loadUsers(){
+ Promise.all([
+  SB.from('profiles').select('id,email,full_name,is_admin,created_at').order('created_at',{ascending:false}).limit(200),
+  SB.from('subscriptions').select('user_id,plan,status,expires_at,created_at').order('created_at',{ascending:false})
+ ]).then(function(r){
+  PROFILES=r[0].data||[];SUBS={};
+  (r[1].data||[]).forEach(function(x){if(!SUBS[x.user_id])SUBS[x.user_id]=x;});
+  renderUsers();
+ },function(){document.getElementById('users_list').innerHTML='<p class="empty">تعذر التحميل (تأكد من تشغيل phase6.sql).</p>';});
+}
+function renderUsers(){
+ var q=(document.getElementById('u_q').value||'').toLowerCase();
+ var rows=PROFILES.filter(function(p){return !q||(p.email||'').toLowerCase().indexOf(q)>=0||((p.full_name||'')+'').toLowerCase().indexOf(q)>=0;});
+ var names={free:'مجانية',premium:'Premium',family:'Family'};
+ document.getElementById('users_list').innerHTML=rows.length?rows.map(function(p){
+  var s2=SUBS[p.id];
+  var chip=s2?'<span class="chip '+(s2.plan==='free'?'w':'o')+'">'+(names[s2.plan]||s2.plan)+'</span>'+(s2.expires_at?' <span class="muted">حتى '+new Date(s2.expires_at).toLocaleDateString('ar-DZ')+'</span>':''):'<span class="chip w">مجانية</span>';
+  return '<div class="urow"><div class="t2"><div><b style="font-size:.85rem">'+esc(p.email||'—')+'</b>'+(p.full_name?' <span class="muted">'+esc(p.full_name)+'</span>':'')+(p.is_admin?' <span class="chip p">مدير</span>':'')+'<br><span class="muted" style="font-size:.68rem">منذ '+new Date(p.created_at).toLocaleDateString('ar-DZ')+'</span></div><div>'+chip+'</div></div><div class="t2" style="margin-top:8px"><select id="sp_'+p.id+'"><option value="free">مجانية</option><option value="premium">Premium (سنة)</option><option value="family">Family (سنة)</option></select><button class="act ok" onclick="setPlan(\''+p.id+'\')">تطبيق</button></div></div>';
+ }).join(''):'<p class="empty">لا نتائج.</p>';
+}
+function setPlan(uid){
+ var plan=document.getElementById('sp_'+uid).value;
+ var row={user_id:uid,plan:plan,status:'active',payment_ref:'admin'};
+ if(plan!=='free'){var d=new Date();d.setFullYear(d.getFullYear()+1);row.starts_at=new Date().toISOString();row.expires_at=d.toISOString();}
+ SB.from('subscriptions').insert(row).then(function(q){
+  if(q.error){alert('خطأ: '+q.error.message);return;}
+  loadUsers();
+ });
+}
+function loadPrices(){
+ SB.from('app_settings').select('value').eq('key','prices').maybeSingle().then(function(r){
+  var v=r.data&&r.data.value;
+  try{var p=JSON.parse(v||'{}');document.getElementById('pr_prem').value=p.premium||2900;document.getElementById('pr_fam').value=p.family||5900;}catch(e){document.getElementById('pr_prem').value=2900;document.getElementById('pr_fam').value=5900;}
+ });
+}
+function savePrices(){
+ var a=parseInt(document.getElementById('pr_prem').value,10),b=parseInt(document.getElementById('pr_fam').value,10);
+ if(!a||!b||a<0||b<0){document.getElementById('pr_status').textContent='أدخل أرقاماً صحيحة.';return;}
+ SB.from('app_settings').upsert({key:'prices',value:JSON.stringify({premium:a,family:b})}).then(function(q){
+  document.getElementById('pr_status').textContent=q.error?('خطأ: '+q.error.message):'تم الحفظ ✓ الأسعار ظاهرة الآن للزوار.';
  });
 }
 

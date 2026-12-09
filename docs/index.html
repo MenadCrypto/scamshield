@@ -102,13 +102,13 @@ footer a{color:#9DB9FF;text-decoration:none;margin:0 8px}
     </div>
     <div class="plan hot">
       <h3>⭐ Premium</h3>
-      <div class="price">2,900 <span>دج / سنة</span></div>
+      <div class="price"><span id="pr_prem">2,900</span> <span>دج / سنة</span></div>
       <ul><li>كل أدوات الحماية بلا قيود</li><li>تحديثات قاعدة التهديدات الجزائرية</li><li>تحليل بالذكاء الاصطناعي عند تفعيله</li><li>جهاز واحد</li></ul>
       <a class="pbtn" href="subscribe.html">اشترِك الآن</a>
     </div>
     <div class="plan">
       <h3>👨‍👩‍👧‍👦 Family</h3>
-      <div class="price">5,900 <span>دج / سنة</span></div>
+      <div class="price"><span id="pr_fam">5,900</span> <span>دج / سنة</span></div>
       <ul><li>كل مزايا Premium</li><li>حتى 5 أجهزة للعائلة</li><li>حماية الوالدين والأطفال من النصب</li></ul>
       <a class="pbtn" href="subscribe.html">اشترِك الآن</a>
     </div>
@@ -116,5 +116,10 @@ footer a{color:#9DB9FF;text-decoration:none;margin:0 8px}
   <p class="plansnote">تدفع مرة واحدة في السنة عبر CCP أو BaridiMob، بلا تجديد تلقائي. لا تفعيل إلا بعد وصول الوصل.</p>
 </div>
 <footer>© 2026 ScamShield AI · <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a><a href="subscribe.html">الاشتراكات</a></footer>
+
+<script src="config.js"></script>
+<script>
+fetch(window.SS.supabaseUrl+'/rest/v1/app_settings?select=value&key=eq.prices',{headers:{apikey:window.SS.supabaseKey,Authorization:'Bearer '+window.SS.supabaseKey}}).then(function(r){return r.json()}).then(function(a){var v=a&&a[0]&&a[0].value;if(!v)return;try{var p=JSON.parse(v);if(p.premium)document.getElementById('pr_prem').textContent=Number(p.premium).toLocaleString('en-US');if(p.family)document.getElementById('pr_fam').textContent=Number(p.family).toLocaleString('en-US');}catch(e){}}).catch(function(){});
+</script>
 </body>
 </html>

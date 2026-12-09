@@ -69,7 +69,7 @@ a{color:#9DB9FF;text-decoration:none}
     <div class="plan hot">
       <span class="chip">الأكثر اختياراً</span>
       <h3 style="margin-top:8px">⭐ Premium</h3>
-      <div class="price">2,900 <span>دج / سنة</span></div>
+      <div class="price"><span id="pr_prem">2,900</span> <span>دج / سنة</span></div>
       <ul>
         <li>كل أدوات الحماية بلا قيود على الفحص</li>
         <li>تحديثات قاعدة التهديدات الجزائرية</li>
@@ -80,7 +80,7 @@ a{color:#9DB9FF;text-decoration:none}
     </div>
     <div class="plan">
       <h3>👨‍👩‍👧‍👦 Family</h3>
-      <div class="price">5,900 <span>دج / سنة</span></div>
+      <div class="price"><span id="pr_fam">5,900</span> <span>دج / سنة</span></div>
       <ul>
         <li>كل مزايا Premium</li>
         <li>حتى 5 أجهزة للعائلة</li>
@@ -91,18 +91,9 @@ a{color:#9DB9FF;text-decoration:none}
   </div>
 
   <div class="card" id="pay">
-    <h3>💳 كيف تدفع؟ (تحويل بريدي يدوي)</h3>
-    <div class="payrow"><div><div class="lbl">حساب CCP</div><div class="val">0012916526 clé 91</div></div><button class="cp" onclick="copy('0012916526 clé 91')">نسخ</button></div>
-    <div class="payrow"><div><div class="lbl">BaridiMob (RIB)</div><div class="val">0079 9999 0012 9165 2691</div></div><button class="cp" onclick="copy('00799999001291652691')">نسخ</button></div>
-    <div class="payrow"><div><div class="lbl">اسم صاحب الحساب</div><div class="val" style="direction:rtl">Menad Larbi</div></div><button class="cp" onclick="copy('Menad Larbi')">نسخ</button></div>
-    <ol class="steps">
-      <li>حوّل مبلغ خطتك (2,900 دج Premium أو 5,900 دج Family) من أي مكتب بريد أو عبر BaridiMob.</li>
-      <li>أرسل صورة الوصل على واتساب مع بريدك الإلكتروني واسم الخطة.</li>
-      <li>بعد التحقق يصلك <b style="color:var(--txt)">مفتاح تفعيل</b> على واتساب.</li>
-      <li>أدخل المفتاح في الصندوق بالأسفل، وينفعّ حسابك فوراً لسنة كاملة.</li>
-    </ol>
-    <a class="wa" id="wa" href="#" target="_blank" rel="noopener">📲 إرسال الوصل على واتساب: 0673 85 94 26</a>
-    <p style="margin-top:8px;font-size:.72rem">أرسل رسالة من واتسابك نفسه حتى نصلك على نفس الرقم.</p>
+    <h3>💳 الدفع الإلكتروني — قريباً</h3>
+    <p>نربط الآن بوابة دفع جزائرية معتمدة: ستدفع مباشرة من هذه الصفحة ببطاقتك الذهبية أو البطاقة البريدية، دون أي تحويل يدوي ولا إرسال وصول.</p>
+    <p>الخطط ومفاتيح التفعيل جاهزة أعلاه وبالأسفل، والمحفظة الإلكترونية تُفتح فور ربط البوابة.</p>
   </div>
 
   <div class="card">
@@ -129,7 +120,7 @@ else SB.auth.getSession().then(function(r){
   if(SESS){el.textContent='مسجّل باسم '+SESS.user.email+' ✓';document.getElementById('code').focus();}
   else{el.innerHTML='سجّل الدخول أولاً ثم عُد هنا: <a href="login.html">تسجيل الدخول</a>';}
 });
-document.getElementById('wa').href='https://wa.me/213673859426?text='+encodeURIComponent('السلام عليكم، دفعت اشتراك ScamShield AI. أرفق صورة الوصل. بريدي الإلكتروني: ');
+SB.from('app_settings').select('value').eq('key','prices').maybeSingle().then(function(r){var v=r.data&&r.data.value;if(!v)return;try{var p=JSON.parse(v);if(p.premium)document.getElementById('pr_prem').textContent=Number(p.premium).toLocaleString('en-US');if(p.family)document.getElementById('pr_fam').textContent=Number(p.family).toLocaleString('en-US');}catch(e){}});
 function copy(v){navigator.clipboard.writeText(v).then(function(){toast('تم النسخ ✓')},function(){toast('انسخه يدوياً')});}
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},1800);}
 function msg(t,ok){var m=document.getElementById('act_msg');m.textContent=t;m.style.color=ok?'#6FE8DB':'#FF8FA3';}
