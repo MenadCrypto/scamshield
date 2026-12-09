@@ -57,20 +57,20 @@ textarea{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--line
 
 <script>window.SS={supabaseUrl:"https://stub.supabase.co",supabaseKey:"stub"};</script>
 <script src="shield.js"></script>
-<script>var SB={auth:{getSession:function(){return{then:function(f){f({data:{session:{user:{id:"test"}}}});}};},from:function(){return{select:function(){return{in:function(){return{then:function(f,g){f([]);}};}};},insert:function(){return{then:function(f,g){f({});}};}};}};var U={id:"test"};SB.auth.getSession().then(function(r){document.getElementById("loading").style.display="none";document.getElementById("app").style.display="block";});</script>
+<script>
+var SB={
+ auth:{getSession:function(){return {then:function(f){f({data:{session:{user:{id:"test"}}}});}};}},
+ from:function(t){
+  return {select:function(){return {in:function(){return {then:function(f,g){f([]);}};}};},
+          insert:function(){return {then:function(f,g){f({});}};}};
+ }
+};
+</script>
 
 <script>
-var SB=supabase.createClient(window.SS.supabaseUrl,window.SS.supabaseKey);
 var E=window.SS_ENGINE,U=null,INTEL=null;
 var VCOL={"خطر":"r","مشتبه فيه":"w","آمن":"o","غير مؤكد":"g"};
-SB.auth.getSession().then(function(r){
- var s=r.data&&r.data.session;
- if(!s){location='login.html';return;}
- U=s.user;
- document.getElementById('loading').style.display='none';
- document.getElementById('app').style.display='block';
- SB.from('threat_intel').select('kind,value,risk').in('kind',['domain','url']).limit(500).then(function(q){INTEL=q.data||[];},function(){INTEL=null;});
-});
+U={id:'test'};document.getElementById('loading').style.display='none';document.getElementById('app').style.display='block';INTEL=[];
 function matchIntel(host,url){
  if(!INTEL)return null;url=(url||'').toLowerCase();host=(host||'').toLowerCase();
  for(var i=0;i<INTEL.length;i++){
